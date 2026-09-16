@@ -22,7 +22,10 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(int tamanio) {
-        // TODO: Completar.
+        if (tamanio < 0) {
+            throw new TamanioInvalidoException("El tamaño del vector no puede ser negativo.");
+        }
+        this.datos = (T[]) new Object[tamanio];
     }
 
     /**
@@ -35,7 +38,13 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(VectorEstatico<T> otro) {
-        // TODO: Completar.
+        if (otro == null) {
+            throw new IllegalArgumentException("El vector a copiar no puede ser nulo.");
+        }
+        this.datos = (T[]) new Object[otro.tamanio()];
+        for (int i = 0; i < otro.tamanio(); i++) {
+            this.datos[i] = otro.obtener(i);
+        }
     }
 
     /**
@@ -47,8 +56,10 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (indice < 0 || indice >= this.tamanio()) {
+            throw new IndiceFueraDeRangoException("El indice esta fuera del rango del vector");
+        }
+        return this.datos[indice];
     }
 
     /**
@@ -60,7 +71,10 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void asignar(int indice, T dato) {
-        // TODO: Completar.
+        if (indice < 0 || indice >= this.tamanio()) {
+            throw new IndiceFueraDeRangoException("El indice esta fuera del rango del vector");
+        }
+        this.datos[indice] = dato;
     }
 
     /**
@@ -73,7 +87,10 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void limpiar(int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice >= this.tamanio()) {
+            throw new IndiceFueraDeRangoException("El indice esta fuera del rango del vector");
+        }
+        this.datos[indice] = null;
     }
 
     /**
@@ -82,7 +99,6 @@ public class VectorEstatico<T> {
      * @return La capacidad total del vector.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.datos.length;
     }
 }
