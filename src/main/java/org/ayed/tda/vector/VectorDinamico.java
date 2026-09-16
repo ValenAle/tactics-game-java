@@ -24,7 +24,8 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico() {
-        // TODO: Completar.
+        this.datos = (T[]) new Object[CAPACIDAD_INICIAL];
+        this.cantidadElementos = 0;
     }
 
     /**
@@ -35,7 +36,24 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico(VectorDinamico<T> otro) {
-        // TODO: Completar.
+        if (otro == null) {
+            throw new IllegalArgumentException("El vector a copiar no puede ser nulo.");
+        }
+        this.datos = (T[]) new Object[otro.capacidad()];
+        this.cantidadElementos = otro.cantidadElementos;
+        for (int i = 0; i < otro.cantidadElementos; i++) {
+            this.datos[i] = otro.datos[i];
+        }
+    }
+
+   // Redimensiona la capacidad del vector
+    @SuppressWarnings("unchecked")
+    private void redimensionar(int nuevaCapacidad) {
+        T[] nuevoVector = (T[]) new Object[nuevaCapacidad];
+        for (int i = 0; i < cantidadElementos; i++) {
+            nuevoVector[i] = this.datos[i];
+        }
+        this.datos = nuevoVector;
     }
 
     /**
@@ -46,7 +64,19 @@ public class VectorDinamico<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        if (cantidadElementos < capacidad()){
+            this.datos[this.cantidadElementos] = dato;
+            this.cantidadElementos++;
+        }else {
+            int nuevaCapacidad;
+            if (capacidad() == 0){
+                nuevaCapacidad = 1;
+            } else {
+                nuevaCapacidad = capacidad() * 2;
+            }
+            redimensionar(nuevaCapacidad);
+            this.agregar(dato);
+        }
     }
 
     /**
@@ -67,7 +97,25 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor que el tamaño lógico.
      */
     public void agregar(T dato, int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice > tamanio()){
+            throw new IndiceFueraDeRangoException("El indice no es valido");
+        }
+        if (cantidadElementos < capacidad()){
+            for (int i = cantidadElementos; i > indice; i--){
+                datos[i] = datos[i-1];
+            }
+            datos[indice] = dato;
+            cantidadElementos++;
+        } else {
+            int nuevaCapacidad;
+            if (capacidad() == 0){
+                nuevaCapacidad = 1;
+            } else {
+                nuevaCapacidad = capacidad() * 2;
+            }
+            redimensionar(nuevaCapacidad);
+            this.agregar(dato, indice);
+        }
     }
 
     /**
@@ -79,8 +127,16 @@ public class VectorDinamico<T> {
      * @throws VectorVacioException si el vector está vacío.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new VectorVacioException("El vector esta vacio");
+        }
+        T datoEliminado = this.datos[this.cantidadElementos - 1];
+        this.datos[this.cantidadElementos - 1] = null;
+        this.cantidadElementos--;
+        if (tamanio() > 0 && tamanio() < capacidad() / 2){
+            this.redimensionar(capacidad() / 2);
+        }
+        return datoEliminado;
     }
 
     /**
@@ -101,8 +157,22 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T eliminar(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new VectorVacioException("El vector esta vacio");
+        }
+        if (indice < 0 || indice >= tamanio()) {
+            throw new IndiceFueraDeRangoException("El indice no es valido");
+        }
+        T datoEliminado = this.datos[indice];
+        for (int i = indice; i < cantidadElementos - 1; i++){
+            this.datos[i] = this.datos[i+1];
+        }
+        this.datos[this.cantidadElementos - 1] = null;
+        this.cantidadElementos--;
+        if (tamanio() > 0 && tamanio() < capacidad() / 2){
+            this.redimensionar(capacidad() / 2);
+        }
+        return datoEliminado;
     }
 
     /**
@@ -114,8 +184,10 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (indice < 0 || indice >= tamanio()) {
+            throw new IndiceFueraDeRangoException("El indice no es valido");
+        }
+        return this.datos[indice];
     }
 
     /**
@@ -127,7 +199,10 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public void cambiar(int indice, T dato) {
-        // TODO: Completar.
+        if (indice < 0 || indice >= tamanio()) {
+            throw new IndiceFueraDeRangoException("El indice no es valido");
+        }
+        this.datos[indice] = dato;
     }
 
     /**
@@ -136,8 +211,7 @@ public class VectorDinamico<T> {
      * @return el tamaño del vector.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadElementos;
     }
 
     /**
@@ -157,7 +231,6 @@ public class VectorDinamico<T> {
      * @return true si el vector está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return false;
+        return this.cantidadElementos == 0;
     }
 }
