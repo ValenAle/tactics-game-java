@@ -2,8 +2,8 @@ package org.ayed.tft.campeon;
 
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
-import org.ayed.tft.rng.RNG;
 import org.ayed.tft.objeto.Objeto;
+import org.ayed.tft.rng.RNG;
 
 /**
  * Campeón del juego.
@@ -29,7 +29,6 @@ public class Campeon {
      *                                  estadísticas son nulas.
      */
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
-        // TODO: Completar.
     }
 
     /**
