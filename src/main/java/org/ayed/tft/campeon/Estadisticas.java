@@ -9,6 +9,14 @@ import org.ayed.tft.Estadistica;
  * estrellas.
  */
 public class Estadisticas {
+
+    private int vida;
+    private int danio;
+    private int rango;
+    private int cadencia;
+    private int manaMaximo;
+    private int manaPorAtaque;
+
     /**
      * Constructor de Estadisticas.
      *
@@ -22,7 +30,30 @@ public class Estadisticas {
      */
     public Estadisticas(int vida, int danio, int rango, int cadencia,
                         int manaMaximo, int manaPorAtaque) {
-        // TODO: Completar.
+        if (vida <= 0) {
+            throw new IllegalArgumentException("La vida debe ser mayor a 0.");
+        }
+        if (danio <= 0) {
+            throw new IllegalArgumentException("El daño debe ser mayor a 0.");
+        }
+        if (rango <= 0) {
+            throw new IllegalArgumentException("El rango debe ser mayor a 0.");
+        }
+        if (cadencia <= 0) {
+            throw new IllegalArgumentException("La cadencia debe ser mayor a 0.");
+        }
+        if (manaMaximo < 0) {
+            throw new IllegalArgumentException("El mana maximo no puede ser negativo.");
+        }
+        if (manaPorAtaque < 0) {
+            throw new IllegalArgumentException("El mana por ataque no puede ser negativo.");
+        }
+        this.vida = vida;
+        this.danio = danio;
+        this.rango = rango;
+        this.cadencia = cadencia;
+        this.manaMaximo = manaMaximo;
+        this.manaPorAtaque = manaPorAtaque;
     }
 
     /**
@@ -34,7 +65,24 @@ public class Estadisticas {
      * @throws IllegalArgumentException si la estadística es nula.
      */
     public int obtenerValor(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+        if (estadistica == null){
+            throw new IllegalArgumentException("La estadistica no puede ser nula.");
+        }
+        switch (estadistica){
+            case VIDA:
+                return vida;
+            case DANIO:
+                return danio;
+            case RANGO:
+                return rango;
+            case CADENCIA:
+                return cadencia;
+            case MANA_MAXIMO:
+                return manaMaximo;
+            case MANA_POR_ATAQUE:
+                return manaPorAtaque;
+            default:
+                return 0;
+        }
     }
 }

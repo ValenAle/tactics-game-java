@@ -29,6 +29,21 @@ public class Campeon {
      *                                  estadísticas son nulas.
      */
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
+        if (nombre == null || nombre.isEmpty()){
+            throw new IllegalArgumentException ("El nombre no puede ser nulo ni vacio.");
+        }
+        if (rareza == null){
+            throw new IllegalArgumentException ("La rareza no puede ser nula.");
+        }
+        if (base == null){
+            throw new IllegalArgumentException ("Las estadisticas no pueden ser nulas.");
+        }
+        this.nombre = nombre;
+        this.rareza = rareza;
+        this.base = base;
+        this.estrella = 1;
+        this.mana = 0;
+        this.vidaActual = base.obtenerValor(Estadistica.VIDA);
     }
 
     /**
