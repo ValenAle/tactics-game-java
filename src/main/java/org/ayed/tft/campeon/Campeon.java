@@ -4,6 +4,7 @@ import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tft.rng.RNG;
+import org.ayed.tda.vector.VectorEstatico;
 
 /**
  * Campeón del juego.
@@ -13,6 +14,17 @@ import org.ayed.tft.rng.RNG;
  * vida actual y maná acumulado, entre otros.
  */
 public class Campeon {
+
+    private String nombre;
+    private Rareza rareza;
+    private Estadisticas base;
+    private int estrella;
+    private int mana;
+    private int vidaActual;
+    private VectorEstatico<Objeto> objetos;
+    private static final int MAX_OBJETOS = 3;
+    private static final int MAX_ESTRELLAS = 3;
+
     /**
      * Constructor de Campeon.
      * <p>
@@ -44,6 +56,7 @@ public class Campeon {
         this.estrella = 1;
         this.mana = 0;
         this.vidaActual = base.obtenerValor(Estadistica.VIDA);
+        this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
     }
 
     /**
@@ -57,7 +70,16 @@ public class Campeon {
      * @throws IllegalArgumentException si el campeón es nulo.
      */
     public Campeon(Campeon campeon) {
-        // TODO: Completar.
+        if (campeon == null) {
+            throw new IllegalArgumentException("Campeón no puede ser nulo.");
+        }
+        this.nombre = campeon.obtenerNombre();
+        this.rareza = campeon.obtenerRareza();
+        this.base = campeon.base;
+        this.estrella = campeon.obtenerEstrellas();
+        this.mana = 0;
+        this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
+        this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
     }
 
     /**
@@ -66,8 +88,7 @@ public class Campeon {
      * @return el nombre del campeón.
      */
     public String obtenerNombre() {
-        // TODO: Completar.
-        return "";
+        return this.nombre;
     }
 
     /**
@@ -76,8 +97,7 @@ public class Campeon {
      * @return la rareza del campeón.
      */
     public Rareza obtenerRareza() {
-        // TODO: Completar.
-        return null;
+        return this.rareza;
     }
 
     /**
@@ -87,8 +107,7 @@ public class Campeon {
      *         puede alcanzar.
      */
     public int obtenerEstrellas() {
-        // TODO: Completar.
-        return 0;
+        return this.estrella;
     }
 
     /**
@@ -99,7 +118,12 @@ public class Campeon {
      * @throws IllegalStateException si el campeón ya alcanzó el máximo de estrellas.
      */
     public void subirEstrella() {
-        // TODO: Completar.
+        if (this.estrella == MAX_ESTRELLAS) {
+            throw new IllegalStateException("El campeón ya alcanzó el máximo de estrellas.");
+        }
+        this.estrella++;
+        this.mana = 0;
+        this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
     }
 
     /**
@@ -114,8 +138,21 @@ public class Campeon {
      * @throws IllegalArgumentException si la estadística es nula.
      */
     public int obtenerEstadistica(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+        if (estadistica == null) {
+            throw new IllegalArgumentException("La estadistica no puede ser nula.");
+        }
+        int valor = base.obtenerValor(estadistica);
+        if (estadistica == Estadistica.VIDA || estadistica == Estadistica.DANIO){
+            for (int i = 1; i < estrella; i++) {
+                valor = valor * 2;
+            }
+        }
+        for (int i = 0; i < objetos.tamanio(); i++) {
+            if (objetos.obtener(i) != null){
+                valor += objetos.obtener(i).obtenerBonificacion(estadistica);
+            }
+        }
+        return valor;
     }
 
     /**
@@ -127,7 +164,7 @@ public class Campeon {
      * @throws ObjetosLlenosException   si el campeón ya lleva la cantidad máxima de objetos.
      */
     public void equipar(Objeto objeto) {
-        // TODO: Completar.
+        
     }
 
     /**
