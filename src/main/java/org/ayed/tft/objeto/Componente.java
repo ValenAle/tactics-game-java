@@ -9,6 +9,9 @@ import org.ayed.tft.Estadistica;
  * ocupa un único espacio en el campeón que lo lleva.
  */
 public class Componente implements Objeto {
+    private String nombre;
+    private Estadistica estadistica;
+    private int bonificacion;
     /**
      * Constructor de Componente.
      *
@@ -20,18 +23,27 @@ public class Componente implements Objeto {
      * @throws IllegalArgumentException si el nombre es nulo o vacío, o la estadística es nula.
      */
     public Componente(String nombre, Estadistica estadistica, int bonificacion) {
-        // TODO: Completar.
+        if (nombre == null || nombre.isEmpty()) {
+            throw new IllegalArgumentException("El nombre no debe ser nulo o vacio");
+        }
+        if (estadistica == null) {
+            throw new IllegalArgumentException("La estdistica no debe ser nula");
+        }
+        this.nombre = nombre;
+        this.estadistica = estadistica;
+        this.bonificacion = bonificacion;
     }
 
     @Override
     public String obtenerNombre() {
-        // TODO: Completar.
-        return "";
+        return this.nombre;
     }
 
     @Override
     public int obtenerBonificacion(Estadistica estadistica) {
-        // TODO: Completar.
+        if (estadistica == this.estadistica){
+            return this.bonificacion;
+        }
         return 0;
     }
 
@@ -46,8 +58,10 @@ public class Componente implements Objeto {
      */
     @Override
     public boolean equals(Object otro) {
-        // TODO: Completar.
-        return false;
+        if (this == otro) return true;
+        if (otro == null || !(otro instanceof Componente)) return false;
+        Componente otroComponente = (Componente) otro;
+        return this.estadistica == otroComponente.estadistica && this.bonificacion == otroComponente.bonificacion && this.nombre.equals(otroComponente.nombre);
     }
 
     /**
@@ -59,7 +73,10 @@ public class Componente implements Objeto {
      */
     @Override
     public int hashCode() {
-        // TODO: Completar.
-        return 0;
+        int resultado = 17;
+        resultado = 31 * resultado + nombre.hashCode();
+        resultado = 31 * resultado + estadistica.hashCode();
+        resultado = 31 * resultado + bonificacion;
+        return resultado;
     }
 }
