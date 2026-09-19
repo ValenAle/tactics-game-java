@@ -20,8 +20,20 @@ public enum Rareza {
      * @return el costo en oro.
      */
     public int obtenerCosto() {
-        // TODO: Completar.
-        return 0;
+        switch (this) {
+            case COMUN:
+                return 1;
+            case POCO_COMUN:
+                return 2;
+            case RARA:
+                return 3;
+            case EPICA:
+                return 4;
+            case LEGENDARIA:
+                return 5;
+            default:
+                return 0;
+        }
     }
 
     /**
@@ -31,7 +43,19 @@ public enum Rareza {
      * @return la cantidad de copias iniciales.
      */
     public int obtenerCopiasIniciales() {
-        // TODO: Completar.
-        return 0;
+        switch (this) {
+            case COMUN:
+                return 36;
+            case POCO_COMUN:
+                return 28;
+            case RARA:
+                return 22;
+            case EPICA:
+                return 13;
+            case LEGENDARIA:
+                return 9;
+            default:
+                return 0;
+        }
     }
 }
