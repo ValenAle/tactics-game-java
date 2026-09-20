@@ -1,8 +1,9 @@
 package org.ayed.tft.tienda;
 
+import org.ayed.tda.vector.VectorEstatico;
 import org.ayed.tft.PosicionInvalidaException;
-import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
+import org.ayed.tft.rng.RNG;
 
 /**
  * Tienda de campeones.
@@ -15,6 +16,13 @@ import org.ayed.tft.campeon.Campeon;
  * Un mismo campeón puede aparecer en más de una oferta del mismo refresco.
  */
 public class Tienda {
+    private static final int CANTIDAD_OFERTAS = 5;
+    private static final int CANTIDAD_RAREZAS = 5;
+    private Catalogo catalogo;
+    private RNG rng;
+    private VectorEstatico<Campeon> ofertas;
+    private VectorEstatico<VectorEstatico<Integer>> reservas;
+
     /**
      * Constructor de Tienda.
      * <p>
@@ -28,7 +36,32 @@ public class Tienda {
      * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
      */
     public Tienda(Catalogo catalogo, RNG rng) {
-        // TODO: Completar.
+        if (catalogo == null) {
+            throw new IllegalArgumentException("El catalogo no puede ser nulo");
+        }
+        if (rng == null) {
+            throw new IllegalArgumentException("La fuente de aleatoriedad no puede ser nula");
+        }
+        this.catalogo = catalogo;
+        this.rng = rng;
+        this.ofertas = new VectorEstatico<Campeon>(CANTIDAD_OFERTAS);
+        this.reserva = new VectorEstatico<VectorEstatico<Integer>>(CANTIDAD_RAREZAS);
+
+        Rareza[] rarezas = Rareza.values();
+
+        for (int i = 0; i < rarezas.length; i++) {
+            Rareza rareza = rarezas[i];
+            int cantidadRareza = catalogo.obtenerCantidad(rareza);
+            VectorEstatico<Integer> cantidades = new VectorEstatico<Integer>(cantidadRareza);
+
+            for (int j = 0; j < cantidadRareza; j++) {
+                int copiasIniciales = rareza.obtenerCopiasIniciales();
+                cantidades.asignar(j, copiasIniciales);
+            }
+            
+            this.reserva.asignar(i, cantidades);
+        }
+        this.refrescar();
     }
 
     /**
