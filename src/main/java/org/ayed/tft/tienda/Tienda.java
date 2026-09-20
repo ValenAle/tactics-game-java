@@ -3,6 +3,7 @@ package org.ayed.tft.tienda;
 import org.ayed.tda.vector.VectorEstatico;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
+import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.rng.RNG;
 
 /**
@@ -21,7 +22,7 @@ public class Tienda {
     private Catalogo catalogo;
     private RNG rng;
     private VectorEstatico<Campeon> ofertas;
-    private VectorEstatico<VectorEstatico<Integer>> reservas;
+    private VectorEstatico<VectorEstatico<Integer>> reserva;
 
     /**
      * Constructor de Tienda.
@@ -58,7 +59,7 @@ public class Tienda {
                 int copiasIniciales = rareza.obtenerCopiasIniciales();
                 cantidades.asignar(j, copiasIniciales);
             }
-            
+
             this.reserva.asignar(i, cantidades);
         }
         this.refrescar();
