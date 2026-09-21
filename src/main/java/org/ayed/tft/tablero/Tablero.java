@@ -2,6 +2,7 @@ package org.ayed.tft.tablero;
 
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
+import org.ayed.tda.matriz.Matriz;
 
 /**
  * Tablero de combate.
@@ -9,6 +10,9 @@ import org.ayed.tft.campeon.Campeon;
  * Es una grilla rectangular en la que cada celda aloja a lo sumo un campeón.
  */
 public class Tablero {
+    private int filas;
+    private int columnas;
+    private Matriz<Campeon> celdas;
     /**
      * Constructor de Tablero.
      *
@@ -19,7 +23,12 @@ public class Tablero {
      * @throws IllegalArgumentException si alguna dimensión no es mayor a cero.
      */
     public Tablero(int filas, int columnas) {
-        // TODO: Completar.
+        if (filas <= 0 || columnas <= 0){
+            throw new IllegalArgumentException("Las dimensiones deben ser mayor a cero");
+        }
+        this.filas = filas;
+        this.columnas = columnas;
+        this.celdas = new Matriz<Campeon>(filas, columnas);
     }
 
     /**
@@ -34,7 +43,19 @@ public class Tablero {
      * @throws EspacioOcupadoException   si la celda ya aloja un campeón.
      */
     public void colocar(int fila, int columna, Campeon campeon) {
-        // TODO: Completar.
+        if (campeon == null) {
+            throw new IllegalArgumentException("El campeon no puede ser nulo");
+        }
+
+        if (fila < 0 || fila >= obtenerFilas() || columna < 0 || columna >= obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion esta fuera del tablero");
+        }
+
+        if (celdas.elemento(fila, columna) != null) {
+            throw new EspacioOcupadoException("La posicion ya esta ocupada");
+        }
+
+        celdas.asignar(fila, columna, campeon);
     }
 
     /**
@@ -46,8 +67,10 @@ public class Tablero {
      * @throws PosicionInvalidaException si la celda está fuera del tablero.
      */
     public Campeon obtener(int fila, int columna) {
-        // TODO: Completar.
-        return null;
+        if (fila < 0 || fila >= obtenerFilas() || columna < 0 || columna >= obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion esta fuera del tablero");
+        }
+        return celdas.elemento(fila, columna);
     }
 
     /**
@@ -59,8 +82,16 @@ public class Tablero {
      * @throws PosicionInvalidaException si la celda está fuera del tablero o está vacía.
      */
     public Campeon quitar(int fila, int columna) {
-        // TODO: Completar.
-        return null;
+        if (fila < 0 || fila >= obtenerFilas() || columna < 0 || columna >= obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion esta fuera del tablero");
+        }
+        if (celdas.elemento(fila, columna) == null) {
+            throw new PosicionInvalidaException("La posicion esta vacia");
+        }
+
+        Campeon campeon = celdas.elemento(fila, columna);
+        celdas.asignar(fila, columna, null);
+        return campeon;
     }
 
     /**
@@ -77,7 +108,19 @@ public class Tablero {
      * @throws EspacioOcupadoException   si la celda de destino ya aloja un campeón.
      */
     public void mover(int filaOrigen, int columnaOrigen, int filaDestino, int columnaDestino) {
-        // TODO: Completar.
+        if (filaOrigen < 0 || filaOrigen >= obtenerFilas() || columnaOrigen < 0 || columnaOrigen >= obtenerColumnas() || filaDestino < 0 || filaDestino >= obtenerFilas() || columnaDestino < 0 || columnaDestino >= obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion esta fuera del tablero");
+        }
+        if (celdas.elemento(filaOrigen, columnaOrigen) == null) {
+            throw new PosicionInvalidaException("La posicion de origen esta vacia");
+        }
+        if (celdas.elemento(filaDestino, columnaDestino) != null) {
+            throw new EspacioOcupadoException("La posicion de destino esta ocupada");
+        }
+
+        Campeon campeonPosicionNueva = celdas.elemento(filaOrigen, columnaOrigen);
+        celdas.asignar(filaOrigen, columnaOrigen, null);
+        celdas.asignar(filaDestino, columnaDestino, campeonPosicionNueva);
     }
 
     /**
@@ -86,8 +129,7 @@ public class Tablero {
      * @return la cantidad de filas.
      */
     public int obtenerFilas() {
-        // TODO: Completar.
-        return 0;
+        return celdas.filas();
     }
 
     /**
@@ -96,8 +138,7 @@ public class Tablero {
      * @return la cantidad de columnas.
      */
     public int obtenerColumnas() {
-        // TODO: Completar.
-        return 0;
+        return celdas.columnas();
     }
 
     /**
@@ -106,7 +147,14 @@ public class Tablero {
      * @return la cantidad de celdas ocupadas.
      */
     public int obtenerCantidad() {
-        // TODO: Completar.
-        return 0;
+        int cantidadCampeones = 0;
+        for (int i = 0; i < obtenerFilas(); i++) {
+            for (int j = 0; j < obtenerColumnas(); j++) {
+                if (celdas.elemento(i,j) != null) {
+                    cantidadCampeones++;
+                }
+            }
+        }
+        return cantidadCampeones;
     }
 }
