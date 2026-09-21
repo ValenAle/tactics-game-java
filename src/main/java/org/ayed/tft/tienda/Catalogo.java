@@ -36,7 +36,7 @@ public class Catalogo {
             throw new IllegalArgumentException("El campeon no puede ser nulo");
         }
         for (int i = 0; i < this.campeones.tamanio(); i++) {
-            if (this.campeones.obtener(i).equals(campeon)) {
+            if (this.campeones.obtener(i).obtenerNombre().equals(campeon.obtenerNombre())) {
                 this.campeones.cambiar(i, campeon);
                 return;
             } 
