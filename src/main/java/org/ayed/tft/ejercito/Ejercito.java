@@ -11,6 +11,7 @@ import org.ayed.tft.tienda.CampeonNoEncontradoException;
 import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.OfertaVaciaException;
 import org.ayed.tft.tienda.Tienda;
+import org.ayed.tda.vector.VectorEstatico;
 
 /**
  * Ejército del jugador.
@@ -24,6 +25,15 @@ import org.ayed.tft.tienda.Tienda;
  * tantos campeones como indique su nivel.
  */
 public class Ejercito {
+    private Tienda tienda;
+    private Banco banco;
+    private Tablero tablero;
+    private int oro;
+    private int nivel;
+    private VectorEstatico<Objeto> inventario;
+    private static final int CANTIDAD_OBJETOS_MAX = 5;
+    private static final int CANTIDAD_COPIAS_NECESARIAS = 3;
+
     /**
      * Constructor de Ejercito.
      * <p>
@@ -38,7 +48,15 @@ public class Ejercito {
      * @throws IllegalArgumentException si algún parámetro es nulo.
      */
     public Ejercito(Tienda tienda, Banco banco, Tablero tablero) {
-        // TODO: Completar.
+        if (tienda == null || banco == null || tablero == null) {
+            throw new IllegalArgumentException("Los parametros no pueden ser nulos");
+        }
+        this.tienda = tienda;
+        this.banco = banco;
+        this.tablero = tablero;
+        this.oro = 0;
+        this.nivel = 1;
+        this.inventario = new VectorEstatico<Objeto>(CANTIDAD_OBJETOS_MAX);
     }
 
     /**
@@ -47,8 +65,7 @@ public class Ejercito {
      * @return la cantidad de oro disponible.
      */
     public int obtenerOro() {
-        // TODO: Completar.
-        return 0;
+        return this.oro;
     }
 
     /**
@@ -59,7 +76,10 @@ public class Ejercito {
      * @throws IllegalArgumentException si la cantidad es negativa.
      */
     public void agregarOro(int cantidad) {
-        // TODO: Completar.
+        if (cantidad < 0) {
+            throw new IllegalArgumentException("La cantidad no puede ser negativa");
+        }
+        this.oro += cantidad;
     }
 
     /**
@@ -68,15 +88,36 @@ public class Ejercito {
      * @return el nivel actual, que es también el máximo de campeones desplegables.
      */
     public int obtenerNivel() {
-        // TODO: Completar.
-        return 0;
+        return this.nivel;
     }
 
     /**
      * Sube al jugador un nivel, permitiéndole desplegar un campeón más.
      */
     public void subirNivel() {
-        // TODO: Completar.
+        this.nivel++;
+    }
+
+    private int contarCopiasIguales(Campeon campeon) {
+        int contador = 0;
+        for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
+            Campeon campeonEnBanco = this.banco.obtener(i);
+            if (campeonEnBanco != null) {
+                if (campeonEnBanco.obtenerNombre().equals(campeon.obtenerNombre()) && campeonEnBanco.obtenerEstrellas() == campeon.obtenerEstrellas()) {
+                    contador++;
+                }
+            }
+        }
+        
+        for (int fila = 0; fila < this.tablero.obtenerFilas(); fila++) {
+            for (int col = 0; col < this.tablero.obtenerColumnas(); col++) {
+                Campeon campeonEnTablero = this.tablero.obtener(fila, col);
+                if (campeonEnTablero != null && campeonEnTablero.obtenerNombre().equals(campeon.obtenerNombre()) && campeonEnTablero.obtenerEstrellas() == campeon.obtenerEstrellas()) {
+                    contador++;
+                }
+            }
+        }
+        return contador;
     }
 
     /**
@@ -100,7 +141,74 @@ public class Ejercito {
      * @throws BancoLlenoException       si no hay lugar en el banco.
      */
     public void comprar(int oferta) {
-        // TODO: Completar.
+        if (oferta < 0 || oferta >= this.tienda.obtenerCantidadOfertas()) {
+            throw new PosicionInvalidaException("La oferta esta fuera de rango");
+        }
+        if (this.tienda.obtenerOferta(oferta) == null) {
+            throw new OfertaVaciaException("La oferta esta vacia");
+        }
+        
+        Campeon ofrecido = this.tienda.obtenerOferta(oferta);
+        int costo = ofrecido.obtenerRareza().obtenerCosto();
+        if (costo > obtenerOro()) {
+            throw new OroInsuficienteException("No hay oro suficiente");
+        }
+        
+        if (this.banco.obtenerCantidad() == obtenerCapacidadDelBanco()) {
+            throw new BancoLlenoException("El banco esta lleno");
+        }
+        
+        this.oro -= costo;
+        Campeon campeonComprado = this.tienda.comprar(oferta);
+        this.banco.colocar(campeonComprado);
+
+        Campeon campeonBuscado = campeonComprado;            
+        while (contarCopiasIguales(campeonBuscado) >= CANTIDAD_COPIAS_NECESARIAS) {
+            VectorEstatico<Campeon> iguales = new VectorEstatico<Campeon>(CANTIDAD_COPIAS_NECESARIAS);
+            int encontrados = 0;
+            
+            for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
+              Campeon campeonEnBanco = this.banco.obtener(i);
+              if (campeonEnBanco != null) {
+                if (campeonEnBanco.obtenerNombre().equals(campeonBuscado.obtenerNombre()) && 
+                campeonEnBanco.obtenerEstrellas() == campeonBuscado.obtenerEstrellas() &&
+                encontrados < CANTIDAD_COPIAS_NECESARIAS) {
+                    iguales.asignar(encontrados, campeonEnBanco);
+                    encontrados++;
+                    this.banco.quitar(i);
+                }
+              }
+            }
+        
+            for (int fila = 0; fila < this.tablero.obtenerFilas(); fila++) {
+              for (int col = 0; col < this.tablero.obtenerColumnas(); col++) {
+                Campeon campeonEnTablero = this.tablero.obtener(fila, col);
+                if (campeonEnTablero != null && 
+                    campeonEnTablero.obtenerNombre().equals(campeonBuscado.obtenerNombre()) && 
+                    campeonEnTablero.obtenerEstrellas() == campeonBuscado.obtenerEstrellas() &&
+                    encontrados < CANTIDAD_COPIAS_NECESARIAS) {
+                    
+                    iguales.asignar(encontrados, campeonEnTablero);
+                    encontrados++;
+                    this.tablero.quitar(fila, col);
+                }
+              }
+            }
+
+            for (int i = 0; i < iguales.tamanio(); i++) {
+                while (iguales.obtener(i).obtenerCantidadObjetos() > 0) {
+                    Objeto objetoVendido = iguales.obtener(i).desequipar(0);
+                    if (objetoVendido != null) {
+                        this.agregarObjeto(objetoVendido);
+                    }
+                }
+            }
+
+            Campeon nuevo = new Campeon(iguales.obtener(0));
+            nuevo.subirEstrella();
+            this.banco.colocar(nuevo);
+            campeonBuscado = nuevo;
+        }
     }
 
     /**
@@ -115,7 +223,19 @@ public class Ejercito {
      * @throws PosicionInvalidaException si el índice está fuera de rango o la posición está libre.
      */
     public void venderDelBanco(int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice >= this.banco.obtenerCapacidad() || this.banco.obtener(indice) == null) {
+            throw new PosicionInvalidaException("La posicion esta fuera de rango o esta vacia");
+        }
+
+        Campeon vendido = this.banco.quitar(indice);
+        while (vendido.obtenerCantidadObjetos() > 0) {
+            Objeto objetoVendido = vendido.desequipar(0);
+            if (objetoVendido != null) {
+                this.agregarObjeto(objetoVendido);
+            }
+        }
+        this.tienda.devolver(vendido);
+        this.oro += vendido.obtenerRareza().obtenerCosto() * vendido.obtenerEstrellas();
     }
 
     /**
@@ -131,7 +251,23 @@ public class Ejercito {
      * @throws ZonaNoPermitidaException  si la celda no pertenece a la mitad del jugador.
      */
     public void venderDelTablero(int fila, int columna) {
-        // TODO: Completar.
+        if (fila < 0 || fila >= this.tablero.obtenerFilas() || columna < 0 || columna >= this.tablero.obtenerColumnas() || this.tablero.obtener(fila, columna) == null) {
+            throw new PosicionInvalidaException("La posicion esta fuera de rango o esta vacia");
+        }
+
+        if (fila < this.tablero.obtenerFilas() / 2) {
+            throw new ZonaNoPermitidaException("La posicion no pertenece a la mitad del jugador");
+        }
+
+        Campeon vendido = this.tablero.quitar(fila, columna);
+        while (vendido.obtenerCantidadObjetos() > 0) {
+            Objeto objetoVendido = vendido.desequipar(0);
+            if (objetoVendido != null) {
+                this.agregarObjeto(objetoVendido);
+            }
+        }
+        this.tienda.devolver(vendido);
+        this.oro += vendido.obtenerRareza().obtenerCosto() * vendido.obtenerEstrellas();
     }
 
     /**
@@ -141,7 +277,11 @@ public class Ejercito {
      *                                  refrescarla.
      */
     public void refrescarTienda() {
-        // TODO: Completar.
+        if (this.oro < 2) {
+            throw new OroInsuficienteException("No hay oro suficiente");
+        }
+        this.oro -= 2;
+        this.tienda.refrescar();
     }
 
     /**
@@ -158,7 +298,24 @@ public class Ejercito {
      *                                     campeones como su nivel.
      */
     public void desplegar(int indiceBanco, int fila, int columna) {
-        // TODO: Completar.
+        if (indiceBanco < 0 || indiceBanco >= this.banco.obtenerCapacidad() || this.banco.obtener(indiceBanco) == null) {
+            throw new PosicionInvalidaException("La posicion del banco esta fuera de rango o esta vacia");
+        }
+        if (fila < 0 || fila >= this.tablero.obtenerFilas() || columna < 0 || columna >= this.tablero.obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion del tablero esta fuera de rango");
+        }
+        if (fila < this.tablero.obtenerFilas() / 2) {
+            throw new ZonaNoPermitidaException("La posicion no pertenece a la mitad del jugador");
+        }
+        if (this.tablero.obtener(fila, columna) != null) {
+            throw new EspacioOcupadoException("La posicion del tablero esta ocupada");
+        }
+        if (this.tablero.obtenerCantidad() >= obtenerNivel()) {
+            throw new LimiteDeUnidadesException("Ya tienes desplegados tantos campeones como tu nivel");
+        }
+
+        Campeon campeon = this.banco.quitar(indiceBanco);
+        this.tablero.colocar(fila, columna, campeon);
     }
 
     /**
@@ -171,7 +328,21 @@ public class Ejercito {
      * @throws BancoLlenoException       si no hay lugar en el banco.
      */
     public void replegar(int fila, int columna) {
-        // TODO: Completar.
+        if (fila < 0 || fila >= this.tablero.obtenerFilas() || columna < 0 || columna >= this.tablero.obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion del tablero esta fuera de rango");
+        }
+        if (fila < this.tablero.obtenerFilas() / 2) {
+            throw new ZonaNoPermitidaException("La posicion no pertenece a la mitad del jugador");
+        }
+        if (this.tablero.obtener(fila, columna) == null) {
+            throw new PosicionInvalidaException("La posicion del tablero esta vacia");
+        }
+        if (this.banco.obtenerCantidad() >= this.banco.obtenerCapacidad()) {
+            throw new BancoLlenoException("El banco esta lleno");
+        }
+
+        Campeon campeon = this.tablero.quitar(fila, columna);
+        this.banco.colocar(campeon);
     }
 
     /**
@@ -182,7 +353,16 @@ public class Ejercito {
      * @throws IllegalArgumentException si el objeto es nulo.
      */
     public void agregarObjeto(Objeto objeto) {
-        // TODO: Completar.
+        if (objeto == null) {
+            throw new IllegalArgumentException("El objeto no puede ser nulo");
+        }
+
+        for (int i = 0; i < this.inventario.tamanio(); i++) {
+            if (this.inventario.obtener(i) == null) {
+                this.inventario.asignar(i, objeto);
+                return;
+            }
+        }
     }
 
     /**
@@ -201,7 +381,22 @@ public class Ejercito {
      *                                   objetos.
      */
     public void equiparDesdeInventario(int indiceObjeto, int fila, int columna) {
-        // TODO: Completar.
+        if (indiceObjeto < 0 || indiceObjeto >= this.inventario.tamanio() || this.inventario.obtener(indiceObjeto) == null) {
+            throw new PosicionInvalidaException("La posicion del objeto esta fuera de rango o esta vacia");
+        }
+        if (fila < 0 || fila >= this.tablero.obtenerFilas() || columna < 0 || columna >= this.tablero.obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion del tablero esta fuera de rango");
+        }
+        if (fila < this.tablero.obtenerFilas() / 2) {
+            throw new ZonaNoPermitidaException("La posicion no pertenece a la mitad del jugador");
+        }
+        Campeon campeon = this.tablero.obtener(fila, columna);
+        if (campeon == null) {
+            throw new PosicionInvalidaException("La posicion del tablero esta vacia");
+        }
+        Objeto objeto = this.inventario.obtener(indiceObjeto);
+        campeon.equipar(objeto);
+        this.inventario.limpiar(indiceObjeto);    
     }
 
     /**
@@ -210,8 +405,13 @@ public class Ejercito {
      * @return la cantidad de objetos sin equipar.
      */
     public int obtenerCantidadObjetos() {
-        // TODO: Completar.
-        return 0;
+        int cant = 0;
+        for (int i = 0; i < this.inventario.tamanio(); i++) {
+            if (this.inventario.obtener(i) != null) {
+                cant++;
+            }
+        }
+        return cant;
     }
 
     /**
@@ -223,8 +423,10 @@ public class Ejercito {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Objeto obtenerObjeto(int indice) {
-        // TODO: Completar.
-        return null;
+        if (indice < 0 || indice >= this.inventario.tamanio() || this.inventario.obtener(indice) == null) {
+            throw new PosicionInvalidaException("La posicion esta fuera de rango o esta vacia");
+        }
+        return this.inventario.obtener(indice);
     }
 
     /**
@@ -233,8 +435,7 @@ public class Ejercito {
      * @return la capacidad del banco.
      */
     public int obtenerCapacidadDelBanco() {
-        // TODO: Completar.
-        return 0;
+        return banco.obtenerCapacidad();
     }
 
     /**
@@ -246,8 +447,10 @@ public class Ejercito {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Campeon obtenerDelBanco(int indice) {
-        // TODO: Completar.
-        return null;
+        if (indice < 0 || indice >= this.banco.obtenerCapacidad()) {
+            throw new PosicionInvalidaException("La posicion esta fuera de rango o esta vacia");
+        }
+        return this.banco.obtener(indice);
     }
 
     /**
@@ -256,8 +459,7 @@ public class Ejercito {
      * @return la cantidad de filas.
      */
     public int obtenerFilasDelTablero() {
-        // TODO: Completar.
-        return 0;
+        return tablero.obtenerFilas();
     }
 
     /**
@@ -266,8 +468,7 @@ public class Ejercito {
      * @return la cantidad de columnas.
      */
     public int obtenerColumnasDelTablero() {
-        // TODO: Completar.
-        return 0;
+        return tablero.obtenerColumnas();
     }
 
     /**
@@ -279,8 +480,10 @@ public class Ejercito {
      * @throws PosicionInvalidaException si la celda está fuera del tablero.
      */
     public Campeon obtenerDelTablero(int fila, int columna) {
-        // TODO: Completar.
-        return null;
+        if (fila < 0 || fila >= this.tablero.obtenerFilas() || columna < 0 || columna >= this.tablero.obtenerColumnas()) {
+            throw new PosicionInvalidaException("La posicion esta fuera de rango");
+        }
+        return this.tablero.obtener(fila, columna);
     }
 
     /**
@@ -293,8 +496,10 @@ public class Ejercito {
      * @throws CampeonNoEncontradoException si no hay un campeón con ese nombre en el catálogo.
      */
     public int obtenerCopiasEnReserva(String nombre) {
-        // TODO: Completar.
-        return 0;
+        if (nombre == null) {
+            throw new IllegalArgumentException("El nombre no puede ser nulo.");
+        }
+        return this.tienda.obtenerCopiasDisponibles(nombre);
     }
 
     /**
@@ -309,7 +514,7 @@ public class Ejercito {
      * @throws IllegalArgumentException si la ruta es nula o vacía.
      */
     public void guardar(String ruta) {
-        // TODO: Completar.
+        //Completar
     }
 
     /**
@@ -328,7 +533,8 @@ public class Ejercito {
      *                                      en el catálogo.
      */
     public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
-        // TODO: Completar.
-        return null;
+        //Completar
     }
+
+    
 }
