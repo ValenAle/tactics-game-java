@@ -7,6 +7,7 @@ import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.rng.RNG;
 
+
 /**
  * Tienda de campeones.
  * <p>
@@ -267,5 +268,30 @@ public class Tienda {
         VectorEstatico<Integer> cantidadDeRareza = this.reserva.obtener(indiceRareza);
         int indiceCampeon = obtenerIndiceCampeones(campeonNombre);
         return cantidadDeRareza.obtener(indiceCampeon);
+    }
+
+    public VectorDinamico<String> obtenerNombresCatalogo() {
+        Rareza[] rarezas = Rareza.values();
+        VectorDinamico<String> nombres = new VectorDinamico<String>();
+        for (int i = 0; i < rarezas.length; i++) {
+            Rareza rareza = rarezas[i];
+            int cantidadRareza = this.catalogo.obtenerCantidad(rareza);
+        
+            for (int j = 0; j < cantidadRareza; j++) {
+                nombres.agregar(this.catalogo.obtener(rareza, j).obtenerNombre());
+            }
+        }
+        return nombres;
+    }
+
+    public void establecerCopiasDisponibles(String nombre, int cantidad) {
+        if (nombre == null || cantidad < 0) {
+            throw new IllegalArgumentException("Nombre o cantidad invalidos.");
+        }
+        Campeon campeonNombre = this.catalogo.obtener(nombre);
+        int indiceRareza = obtenerIndiceRareza(campeonNombre.obtenerRareza());
+        VectorEstatico<Integer> cantidadDeRareza = this.reserva.obtener(indiceRareza);
+        int indiceCampeon = obtenerIndiceCampeones(campeonNombre);
+        cantidadDeRareza.asignar(indiceCampeon, cantidad);
     }
 }

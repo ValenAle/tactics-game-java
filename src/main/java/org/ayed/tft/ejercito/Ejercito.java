@@ -4,6 +4,7 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
+import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tft.tablero.EspacioOcupadoException;
 import org.ayed.tft.tablero.Tablero;
@@ -12,6 +13,13 @@ import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.OfertaVaciaException;
 import org.ayed.tft.tienda.Tienda;
 import org.ayed.tda.vector.VectorEstatico;
+import org.ayed.tda.vector.VectorDinamico;
+import org.ayed.tft.Estadistica;
+import java.io.BufferedWriter;
+import java.io.BufferedReader;
+import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.IOException;
 
 /**
  * Ejército del jugador.
@@ -33,6 +41,10 @@ public class Ejercito {
     private VectorEstatico<Objeto> inventario;
     private static final int CANTIDAD_OBJETOS_MAX = 5;
     private static final int CANTIDAD_COPIAS_NECESARIAS = 3;
+    private static final int CAPACIDAD_BANCO = 9;
+    private static final int FILAS_TABLERO = 8;
+    private static final int COLUMNAS_TABLERO = 8;
+
 
     /**
      * Constructor de Ejercito.
@@ -502,6 +514,36 @@ public class Ejercito {
         return this.tienda.obtenerCopiasDisponibles(nombre);
     }
 
+
+    private String armarTextoObjeto(Objeto objeto) {
+        if (objeto == null) {
+            return "";
+        }
+        String texto = objeto.obtenerNombre();
+        Estadistica[] estadisticas = Estadistica.values();
+        for (int i = 0; i < estadisticas.length; i++) {
+            texto += ":" + objeto.obtenerBonificacion(estadisticas[i]);
+        }
+        return texto;
+    }
+
+    private String armarTextoCampeon(Campeon campeon) {
+        if (campeon == null) {
+            return "";
+        }
+        String texto = "";
+        for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
+            if (i == 0) {
+                texto += armarTextoObjeto(campeon.obtenerObjeto(i));
+            } else {
+                if (campeon.obtenerObjeto(i) != null) {
+                    texto += "," + armarTextoObjeto(campeon.obtenerObjeto(i));
+                }
+            }
+        }
+        return texto;
+    }
+
     /**
      * Guarda el estado completo del ejército en un archivo.
      * <p>
@@ -514,7 +556,87 @@ public class Ejercito {
      * @throws IllegalArgumentException si la ruta es nula o vacía.
      */
     public void guardar(String ruta) {
-        //Completar
+        if (ruta == null || ruta.isEmpty()) {
+            throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
+        }
+        try (BufferedWriter guardarArchivo = new BufferedWriter(new FileWriter(ruta))) {
+            guardarArchivo.write("oro;" + this.oro);
+            guardarArchivo.newLine();
+            guardarArchivo.write("nivel;" + this.nivel);
+            guardarArchivo.newLine();
+            for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
+                if (this.banco.obtener(i) != null) {
+                    guardarArchivo.write("banco;" + i + ";" + this.banco.obtener(i).obtenerNombre() + ";"
+                            + this.banco.obtener(i).obtenerEstrellas() + ";" + armarTextoCampeon(this.banco.obtener(i)));
+                    guardarArchivo.newLine();
+                }
+            }
+            for (int i = 0; i < this.tablero.obtenerFilas(); i++) {
+                for (int j = 0; j < this.tablero.obtenerColumnas(); j++) {
+                    if (this.tablero.obtener(i, j) != null) {
+                        guardarArchivo.write("tablero;" + i + ";" + j + ";" + this.tablero.obtener(i, j).obtenerNombre()
+                                + ";" + this.tablero.obtener(i, j).obtenerEstrellas() + ";"
+                                + armarTextoCampeon(this.tablero.obtener(i, j)));
+                        guardarArchivo.newLine();
+                    }
+                }
+            }
+
+            for (int i = 0; i < inventario.tamanio(); i++) {
+                if (inventario.obtener(i) != null) {
+                    guardarArchivo.write("inventario;" + armarTextoObjeto(this.inventario.obtener(i)));
+                    guardarArchivo.newLine();
+                }
+            }
+
+            VectorDinamico<String> nombres = this.tienda.obtenerNombresCatalogo();
+            for (int i = 0; i < nombres.tamanio(); i++) {
+                String nombre = nombres.obtener(i);
+                guardarArchivo.write("reserva;" + nombre + ";" + this.tienda.obtenerCopiasDisponibles(nombre));
+                guardarArchivo.newLine();
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error al escribir el archivo: " + ruta, e);
+        }
+    }
+
+    private static Objeto reconstruirObjeto(String texto) {
+        String[] partes = texto.split(":");
+        String nombre = partes[0];
+        Estadistica[] estadisticas = Estadistica.values();
+        for (int i = 0; i < estadisticas.length; i++) {
+            int bonificacion = Integer.parseInt(partes[i + 1]);
+            if (bonificacion != 0) {
+                return new Componente(nombre, estadisticas[i], bonificacion);
+            }
+        }
+        throw new IllegalArgumentException("Error al reconstruir el objeto");
+    }
+
+    private static VectorDinamico<Objeto> reconstruirObjetos(String texto) {
+        VectorDinamico<Objeto> objetos = new VectorDinamico<>();
+        if (texto.isEmpty()) {
+            return objetos;
+        }
+        String[] partes = texto.split(",");
+        for (int i = 0; i < partes.length; i++) {
+            objetos.agregar(reconstruirObjeto(partes[i]));
+        }
+        return objetos;
+    }
+
+    private static Campeon reconstruirCampeon(String nombre, int estrellas, String textoObjetos, Catalogo catalogo) {
+        Campeon campeonOriginal = catalogo.obtener(nombre);
+        Campeon campeonReconstruido = new Campeon(campeonOriginal);
+        for (int i = 0; i < estrellas - 1; i++) {
+            campeonReconstruido.subirEstrella();
+        }
+        VectorDinamico<Objeto> objetos = reconstruirObjetos(textoObjetos);
+        for (int i = 0; i < objetos.tamanio(); i++) {
+            campeonReconstruido.equipar(objetos.obtener(i));
+        }
+        return campeonReconstruido;
     }
 
     /**
@@ -533,8 +655,63 @@ public class Ejercito {
      *                                      en el catálogo.
      */
     public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
-        //Completar
-    }
+        if (ruta == null || ruta.isEmpty()) {
+            throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
+        }
+        if (catalogo == null) {
+            throw new IllegalArgumentException("El catalogo no puede ser nulo");
+        }
+        if (rng == null) {
+            throw new IllegalArgumentException("La fuente de aleatoriedad no puede ser nula");
+        }
 
-    
+        Banco banco = new Banco(CAPACIDAD_BANCO);
+        Tablero tablero = new Tablero(FILAS_TABLERO, COLUMNAS_TABLERO);
+        Tienda tienda = new Tienda(catalogo, rng);
+        Ejercito ejercito = new Ejercito(tienda, banco, tablero);
+
+        try (BufferedReader leerArchivo = new BufferedReader(new FileReader(ruta))) {
+            String linea;
+            while ((linea = leerArchivo.readLine()) != null) {
+                String[] partes = linea.split(";");
+                String tipo = partes[0];
+                if (tipo.equals("oro")) {
+                    ejercito.oro = Integer.parseInt(partes[1]);
+
+                } else if (tipo.equals("nivel")) {
+                    ejercito.nivel = Integer.parseInt(partes[1]);
+
+                } else if (tipo.equals("banco")) {
+                    int posicion = Integer.parseInt(partes[1]);
+                    String nombre = partes[2];
+                    int estrellas = Integer.parseInt(partes[3]);
+                    String textoObjetos = partes.length > 4 ? partes[4] : "";
+                    Campeon campeon = reconstruirCampeon(nombre, estrellas, textoObjetos, catalogo);
+                    ejercito.banco.colocar(campeon);
+
+                } else if (tipo.equals("tablero")) {
+                    int fila = Integer.parseInt(partes[1]);
+                    int columna = Integer.parseInt(partes[2]);
+                    String nombre = partes[3];
+                    int estrellas = Integer.parseInt(partes[4]);
+                    String textoObjetos = partes.length > 5 ? partes[5] : "";
+                    Campeon campeon = reconstruirCampeon(nombre, estrellas, textoObjetos, catalogo);
+                    ejercito.tablero.colocar(fila, columna, campeon);
+
+                } else if (tipo.equals("inventario")) {
+                    Objeto objeto = reconstruirObjeto(partes[1]);
+                    ejercito.agregarObjeto(objeto);
+
+                } else if (tipo.equals("reserva")) {
+                    String nombre = partes[1];
+                    int cantidad = Integer.parseInt(partes[2]);
+                    ejercito.tienda.establecerCopiasDisponibles(nombre, cantidad);
+                }
+            }
+
+        } catch (IOException e) {
+            throw new ArchivoNoExistenteException("Error al leer el archivo");
+        }
+        return ejercito;
+    }
 }
