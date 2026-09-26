@@ -328,9 +328,7 @@ public class Campeon {
      */
     @Override
     public int hashCode() {
-        int resultado = 17;
-        resultado = 31 * resultado + nombre.hashCode();
-        resultado = 31 * resultado + estrella;
-        return resultado;
+        //TODO: Completar.
+        return 0;
     }
 }

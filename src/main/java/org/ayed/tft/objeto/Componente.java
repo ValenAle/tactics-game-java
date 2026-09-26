@@ -73,10 +73,7 @@ public class Componente implements Objeto {
      */
     @Override
     public int hashCode() {
-        int resultado = 17;
-        resultado = 31 * resultado + nombre.hashCode();
-        resultado = 31 * resultado + estadistica.hashCode();
-        resultado = 31 * resultado + bonificacion;
-        return resultado;
+        //Todo: Completar.
+        return 0;
     }
 }
