@@ -116,4 +116,14 @@ public class Banco {
         }
         return posicionesOcupadas;
     }
+    
+    public void colocarPosicion (int posicion, Campeon campeon){
+        if (posicion < 0 || posicion >= obtenerCapacidad()) {
+            throw new PosicionInvalidaException("El indice no puede estar fuera de rango");
+        }
+        if (campeon == null) {
+            throw new IllegalArgumentException("El campeon no puede ser nulo");
+        }
+        campeones.asignar(posicion, campeon);
+    }
 }
