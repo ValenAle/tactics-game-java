@@ -517,95 +517,6 @@ public class Ejercito {
     }
 
 
-    private JSONObject armarJSONObjeto(Objeto objeto) {
-        if (objeto == null) {
-            return null;
-        }
-        JSONObject jsonObjeto = new JSONObject();
-        jsonObjeto.put("nombre", objeto.obtenerNombre());
-        Estadistica[] estadisticas = Estadistica.values();
-        for (int i = 0; i < estadisticas.length; i++) {
-            if (objeto.obtenerBonificacion(estadisticas[i]) > 0) {
-                jsonObjeto.put("estadistica", estadisticas[i].toString());
-                jsonObjeto.put("bonificacion", objeto.obtenerBonificacion(estadisticas[i]));
-            }
-        }
-        return jsonObjeto;
-    }
-
-    private JSONArray armarJSONObjetos(Campeon campeon) {
-        if (campeon == null) {
-            return null;
-        }
-        JSONArray jsonObjetos = new JSONArray();
-        for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
-            jsonObjetos.put(armarJSONObjeto(campeon.obtenerObjeto(i)));
-        }
-        return jsonObjetos;
-    }
-
-    private JSONObject armarJSONCampeon(Campeon campeon) {
-        if (campeon == null) {
-            return null;
-        }
-        JSONObject jsonCampeon = new JSONObject();
-        jsonCampeon.put("nombre", campeon.obtenerNombre());
-        jsonCampeon.put("estrellas", campeon.obtenerEstrellas());
-        jsonCampeon.put("objetos", armarJSONObjetos(campeon));
-
-        return jsonCampeon;
-    }
-
-    private JSONArray armarJSONCampeonesBanco() {
-        JSONArray jsonCampeones = new JSONArray();
-        for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
-            if (this.banco.obtener(i) != null) {
-                JSONObject jsonCampeon = armarJSONCampeon(this.banco.obtener(i));
-                jsonCampeon.put("posicion", i);
-                jsonCampeones.put(jsonCampeon);
-            }
-        }
-        return jsonCampeones;
-    }
-
-    private JSONArray armarJSONTablero() {
-        JSONArray jsonTablero = new JSONArray();
-        for (int i = 0; i < this.tablero.obtenerFilas(); i++) {
-            for (int j = 0; j < this.tablero.obtenerColumnas(); j++) {
-                if (this.tablero.obtener(i, j) != null) {
-                    JSONObject jsonCampeon = armarJSONCampeon(this.tablero.obtener(i, j));
-                    jsonCampeon.put("fila", i);
-                    jsonCampeon.put("columna", j);
-                    jsonTablero.put(jsonCampeon);
-                }
-            }
-        }
-        return jsonTablero;
-    }
-
-    private JSONArray armarJSONInventario() {
-        JSONArray jsonInventario = new JSONArray();
-        for (int i = 0; i < this.inventario.tamanio(); i++) {
-            if (this.inventario.obtener(i) != null) {
-                jsonInventario.put(armarJSONObjeto(this.inventario.obtener(i)));
-            }
-        }
-        return jsonInventario;
-    }
-
-    private JSONArray armarJSONReserva() {
-        JSONArray jsonReserva = new JSONArray();
-        VectorDinamico<String> nombres = this.tienda.obtenerNombresCatalogo();
-        for (int i = 0; i < nombres.tamanio(); i++) {
-            String nombre = nombres.obtener(i);
-            JSONObject jsonItemReserva = new JSONObject();
-            jsonItemReserva.put("nombre", nombre);
-            jsonItemReserva.put("copias", this.tienda.obtenerCopiasDisponibles(nombre));
-            jsonReserva.put(jsonItemReserva);
-        }
-        return jsonReserva;
-    }
-
     /**
      * Guarda el estado completo del ejército en un archivo.
      * <p>
@@ -621,87 +532,7 @@ public class Ejercito {
         if (ruta == null || ruta.isEmpty()) {
             throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
         }
-
-        try (BufferedWriter guardarArchivo = new BufferedWriter(new FileWriter(ruta))) {
-            JSONObject json = new JSONObject();
-            json.put("oro", this.oro);
-            json.put("nivel", this.nivel);
-            json.put("banco", armarJSONCampeonesBanco());
-            json.put("tablero", armarJSONTablero());
-            json.put("inventario", armarJSONInventario());
-            json.put("reserva", armarJSONReserva());
-            guardarArchivo.write(json.toString(ESPACIOS_JSON));
-        } catch (IOException e) {
-            throw new RuntimeException("Error al escribir el archivo: " + ruta, e);
-        }
-    }
-
-    private static Objeto reconstruirObjeto(JSONObject jsonObjeto) {
-        String nombre = jsonObjeto.getString("nombre");
-        String estadistica = jsonObjeto.getString("estadistica");
-        int bonificacion = jsonObjeto.getInt("bonificacion");
-        return new Componente(nombre, Estadistica.valueOf(estadistica), bonificacion);
-    }
-
-    private static VectorDinamico<Objeto> reconstruirObjetos(JSONArray jsonArrayObjetos) {
-        VectorDinamico<Objeto> objetos = new VectorDinamico<>();
-        for (int i = 0; i < jsonArrayObjetos.length(); i++) {
-            objetos.agregar(reconstruirObjeto(jsonArrayObjetos.getJSONObject(i)));
-        }
-        return objetos;
-    }
-
-    private static Campeon reconstruirCampeon(JSONObject jsonCampeon, Catalogo catalogo) {
-        String nombre = jsonCampeon.getString("nombre");
-        int estrellas = jsonCampeon.getInt("estrellas");
-        JSONArray jsonArrayObjetos = jsonCampeon.getJSONArray("objetos");
-        
-        Campeon campeonOriginal = catalogo.obtener(nombre);
-        Campeon campeonReconstruido = new Campeon(campeonOriginal);
-        for (int i = 0; i < estrellas - 1; i++) {
-            campeonReconstruido.subirEstrella();
-        }
-        VectorDinamico<Objeto> objetos = reconstruirObjetos(jsonArrayObjetos);
-        for (int i = 0; i < objetos.tamanio(); i++) {
-            campeonReconstruido.equipar(objetos.obtener(i));
-        }
-        return campeonReconstruido;
-    }
-
-    private static void reconstruirBanco(JSONArray jsonArrayBanco, Banco banco, Catalogo catalogo) {
-        for (int i = 0; i < jsonArrayBanco.length(); i++) {
-            JSONObject campeonJson = jsonArrayBanco.getJSONObject(i);
-            int posicion = campeonJson.getInt("posicion");
-            Campeon campeon = reconstruirCampeon(campeonJson, catalogo);
-            banco.colocarPosicion(posicion, campeon);
-        }
-    }
-
-    private static void reconstruirTablero(JSONArray jsonArrayTablero, Tablero tablero, Catalogo catalogo) {
-        for (int i = 0; i < jsonArrayTablero.length(); i++) {
-            JSONObject campeonJson = jsonArrayTablero.getJSONObject(i);
-            int fila = campeonJson.getInt("fila");
-            int columna = campeonJson.getInt("columna");
-            Campeon campeon = reconstruirCampeon(campeonJson, catalogo);
-            tablero.colocar(fila, columna, campeon);
-        }
-    }
-
-    private static void reconstruirInventario(JSONArray jsonArrayInventario, Ejercito ejercito) {
-        for (int i = 0; i < jsonArrayInventario.length(); i++) {
-            JSONObject objetoJson = jsonArrayInventario.getJSONObject(i);
-            Objeto objeto = reconstruirObjeto(objetoJson);
-            ejercito.agregarObjeto(objeto);
-        }
-    }
-
-    private static void reconstruirReserva(JSONArray jsonArrayReserva, Tienda tienda) {
-        for (int i = 0; i < jsonArrayReserva.length(); i++) {
-            JSONObject itemReservaJson = jsonArrayReserva.getJSONObject(i);
-            String nombre = itemReservaJson.getString("nombre");
-            int copias = itemReservaJson.getInt("copias");
-            tienda.establecerCopiasDisponibles(nombre, copias);
-        }
+        ManejoArchivos.guardar(ruta, this, this.tienda);
     }
 
     /**
@@ -719,7 +550,7 @@ public class Ejercito {
      * @throws CampeonNoEncontradoException si el archivo menciona un campeón que no está
      *                                      en el catálogo.
      */
-    public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
+    public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) { 
         if (ruta == null || ruta.isEmpty()) {
             throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
         }
@@ -729,34 +560,7 @@ public class Ejercito {
         if (rng == null) {
             throw new IllegalArgumentException("La fuente de aleatoriedad no puede ser nula");
         }
-
-        try {
-            String contenido = Files.readString(Paths.get(ruta));
-            JSONObject json = new JSONObject(contenido);
-            Banco banco = new Banco(CAPACIDAD_BANCO);
-            Tablero tablero = new Tablero(FILAS_TABLERO, COLUMNAS_TABLERO);
-            Tienda tienda = new Tienda(catalogo, rng);
-            Ejercito ejercito = new Ejercito(tienda, banco, tablero);
-
-            ejercito.oro = json.getInt("oro");
-            ejercito.nivel = json.getInt("nivel");
-
-            JSONArray bancoJson = json.getJSONArray("banco");
-            reconstruirBanco(bancoJson, ejercito.banco, catalogo);
-
-            JSONArray tableroJson = json.getJSONArray("tablero");
-            reconstruirTablero(tableroJson, ejercito.tablero, catalogo);
-
-            JSONArray inventarioJson = json.getJSONArray("inventario");
-            reconstruirInventario(inventarioJson, ejercito);
-
-            JSONArray reservaJson = json.getJSONArray("reserva");
-            reconstruirReserva(reservaJson, ejercito.tienda);
-
-            return ejercito;
-
-        } catch (IOException e) {
-            throw new ArchivoNoExistenteException("El archivo no existe o no pudo ser leido.");
-        }
+        return ManejoArchivos.cargar(ruta, catalogo, rng);
     }
+        
 }
