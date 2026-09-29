@@ -8,21 +8,24 @@ package org.ayed.tft.campeon;
  * menos copias hay.
  */
 public enum Rareza {
-    private static final intCOSTO_COMUN = 1;
-    private static final intCOSTO_POCO_COMUN = 2;
-    private static final intCOSTO_RARA = 3;
-    private static final intCOSTO_EPICA = 4;
-    private static final intCOSTO_LEGENDARIA = 5;
-    private static final intCOPIAS_COMUN = 36;
-    private static final intCOPIAS_POCO_COMUN = 28;
-    private static final intCOPIAS_RARA = 22;
-    private static final intCOPIAS_EPICA = 13;
-    private static final intCOPIAS_LEGENDARIA = 9;
+    
     COMUN,
     POCO_COMUN,
     RARA,
     EPICA,
     LEGENDARIA;
+    
+    private static final int COSTO_COMUN = 1;
+    private static final int COSTO_POCO_COMUN = 2;
+    private static final int COSTO_RARA = 3;
+    private static final int COSTO_EPICA = 4;
+    private static final int COSTO_LEGENDARIA = 5;
+
+    private static final int COPIAS_COMUN = 36;
+    private static final int COPIAS_POCO_COMUN = 28;
+    private static final int COPIAS_RARA = 22;
+    private static final int COPIAS_EPICA = 13;
+    private static final int COPIAS_LEGENDARIA = 9;
 
     /**
      * Obtiene el costo en oro de un campeón de esta rareza.
