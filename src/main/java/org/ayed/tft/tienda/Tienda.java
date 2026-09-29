@@ -241,7 +241,7 @@ public class Tienda {
         return new Campeon(campeonComprado);
     }
 
-    /** (LO HICE YO)
+    /**
      * Calcula la cantidad de copias que representa un campeón según sus estrellas.
      * <p>
      * Un campeón de una estrella representa una copia, uno de dos estrellas representa
@@ -319,7 +319,7 @@ public class Tienda {
         return cantidadDeRareza.obtener(indiceCampeon);
     }
 
-    /** (LO HICE YO)
+    /**
      * Obtiene los nombres de todos los campeones presentes en el catálogo.
      *
      * @return un vector con los nombres de todos los campeones del catálogo.
@@ -338,7 +338,7 @@ public class Tienda {
         return nombres;
     }
 
-    /** (LO HICE YO)
+    /**
      * Establece la cantidad de copias disponibles en la reserva para un campeón.
      *
      * @param nombre   Nombre del campeón.
