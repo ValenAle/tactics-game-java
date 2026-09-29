@@ -235,8 +235,7 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-        this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
-        this.mana = MANA_INICIO;
+        // TODO: Completar.
     }
 
     /**
@@ -245,7 +244,8 @@ public class Campeon {
      * @return la vida actual, nunca menor a cero.
      */
     public int obtenerVidaActual() {
-        return this.vidaActual;
+        // TODO: Completar.
+        return 0;
     }
 
     /**
@@ -258,13 +258,7 @@ public class Campeon {
      * @throws IllegalArgumentException si el daño es negativo.
      */
     public void recibirDanio(int danio) {
-        if (danio < 0){
-            throw new IllegalArgumentException("El daño no puede ser negativo");
-        }
-        this.vidaActual -= danio;
-        if (this.vidaActual < 0){
-            this.vidaActual = 0;
-        }
+        // TODO: Completar.
     }
 
     /**
@@ -273,7 +267,8 @@ public class Campeon {
      * @return true si le queda vida, false si fue derrotado.
      */
     public boolean estaVivo() {
-        return this.vidaActual > 0;
+        // TODO: Completar
+        return true;
     }
 
     /**
@@ -282,7 +277,8 @@ public class Campeon {
      * @return el maná actual.
      */
     public int obtenerMana() {
-        return this.mana;
+        // TODO: Completar.
+        return mana;
     }
 
     /**
