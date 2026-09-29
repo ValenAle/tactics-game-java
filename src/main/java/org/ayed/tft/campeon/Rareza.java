@@ -8,6 +8,16 @@ package org.ayed.tft.campeon;
  * menos copias hay.
  */
 public enum Rareza {
+    private static final intCOSTO_COMUN = 1;
+    private static final intCOSTO_POCO_COMUN = 2;
+    private static final intCOSTO_RARA = 3;
+    private static final intCOSTO_EPICA = 4;
+    private static final intCOSTO_LEGENDARIA = 5;
+    private static final intCOPIAS_COMUN = 36;
+    private static final intCOPIAS_POCO_COMUN = 28;
+    private static final intCOPIAS_RARA = 22;
+    private static final intCOPIAS_EPICA = 13;
+    private static final intCOPIAS_LEGENDARIA = 9;
     COMUN,
     POCO_COMUN,
     RARA,
@@ -20,8 +30,27 @@ public enum Rareza {
      * @return el costo en oro.
      */
     public int obtenerCosto() {
-        // TODO: Completar.
-        return 0;
+        int valor;
+        switch (this) {
+            case COMUN:
+                valor = COSTO_COMUN;
+                break;
+            case POCO_COMUN:
+                valor = COSTO_POCO_COMUN;
+                break;
+            case RARA:
+                valor = COSTO_RARA;
+                break;
+            case EPICA:
+                valor = COSTO_EPICA;
+                break;
+            case LEGENDARIA:
+                valor = COSTO_LEGENDARIA;
+                break;
+            default:
+                valor = 0;
+        }
+        return valor;
     }
 
     /**
@@ -31,7 +60,26 @@ public enum Rareza {
      * @return la cantidad de copias iniciales.
      */
     public int obtenerCopiasIniciales() {
-        // TODO: Completar.
-        return 0;
+        int valor;
+        switch (this) {
+            case COMUN:
+                valor = COPIAS_COMUN;
+                break;
+            case POCO_COMUN:
+                valor = COPIAS_POCO_COMUN;
+                break;
+            case RARA:
+                valor = COPIAS_RARA;
+                break;
+            case EPICA:
+                valor = COPIAS_EPICA;
+                break;
+            case LEGENDARIA:
+                valor = COPIAS_LEGENDARIA;
+                break;
+            default:
+                valor = 0;
+        }
+        return valor;
     }
 }

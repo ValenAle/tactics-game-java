@@ -9,6 +9,9 @@ import org.ayed.tft.Estadistica;
  * ocupa un único espacio en el campeón que lo lleva.
  */
 public class Componente implements Objeto {
+    private String nombre;
+    private Estadistica estadistica;
+    private int bonificacion;
     /**
      * Constructor de Componente.
      *
@@ -20,19 +23,29 @@ public class Componente implements Objeto {
      * @throws IllegalArgumentException si el nombre es nulo o vacío, o la estadística es nula.
      */
     public Componente(String nombre, Estadistica estadistica, int bonificacion) {
-        // TODO: Completar.
+        if (nombre == null || nombre.isEmpty()) {
+            throw new IllegalArgumentException("El nombre no debe ser nulo o vacio");
+        }
+        if (estadistica == null) {
+            throw new IllegalArgumentException("La estdistica no debe ser nula");
+        }
+        this.nombre = nombre;
+        this.estadistica = estadistica;
+        this.bonificacion = bonificacion;
     }
 
     @Override
     public String obtenerNombre() {
-        // TODO: Completar.
-        return "";
+        return this.nombre;
     }
 
     @Override
     public int obtenerBonificacion(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+        int bonificacion = 0;
+        if (estadistica == this.estadistica){
+            bonificacion = this.bonificacion;
+        }
+        return bonificacion;
     }
 
     /**
@@ -46,8 +59,14 @@ public class Componente implements Objeto {
      */
     @Override
     public boolean equals(Object otro) {
-        // TODO: Completar.
-        return false;
+        boolean resultado = false;
+        if (this == otro) {
+            resultado = true;
+        } else if (otro != null && otro instanceof Componente) {
+            Componente otroComponente = (Componente) otro;
+            resultado = this.estadistica == otroComponente.estadistica && this.bonificacion == otroComponente.bonificacion && this.nombre.equals(otroComponente.nombre);
+        }
+        return resultado;
     }
 
     /**
@@ -59,7 +78,7 @@ public class Componente implements Objeto {
      */
     @Override
     public int hashCode() {
-        // TODO: Completar.
+        //Todo: Completar.
         return 0;
     }
 }
