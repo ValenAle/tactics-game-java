@@ -6,7 +6,7 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Rareza;
 import org.ayed.tft.rng.RNG;
-
+import org.ayed.tda.vector.IndiceFueraDeRangoException;
 
 /**
  * Tienda de campeones.
@@ -21,6 +21,9 @@ import org.ayed.tft.rng.RNG;
 public class Tienda {
     private static final int CANTIDAD_OFERTAS = 5;
     private static final int CANTIDAD_RAREZAS = 5;
+    private static final int ESTRELLAS_COPIAS_BASE = 1;
+    private static final int ESTRELLAS_COPIAS_DOS = 3;
+    private static final int ESTRELLAS_COPIAS_TRES = 9;
     private Catalogo catalogo;
     private RNG rng;
     private VectorEstatico<Campeon> ofertas;
@@ -67,44 +70,78 @@ public class Tienda {
         this.refrescar();
     }
 
+    /**
+     * Obtiene el índice que le corresponde a una rareza en el arreglo de rarezas.
+     *
+     * @param rareza Rareza a consultar.
+     * @return el índice que le corresponde a la rareza, o -1 si no se encuentra.
+     */
     private int obtenerIndiceRareza(Rareza rareza) {
         Rareza[] rarezas = Rareza.values();
+        int indice = -1;
         for (int i = 0; i < rarezas.length; i++) {
             if (rarezas[i] == rareza) {
-                return i;
+                indice = i;
+                break;
             }
         }
-        return -1;
+        return indice;
     }
 
+    /**
+     * Obtiene la posición de un campeón dentro de su rareza en el catálogo.
+     *
+     * @param campeon Campeón a buscar.
+     * @return el índice del campeón dentro de su rareza, o -1 si no se encuentra.
+     */
     private int obtenerIndiceCampeones(Campeon campeon) {
         Rareza rarezaCampeon = campeon.obtenerRareza();
+        int indice = -1;
         for (int i = 0; i < catalogo.obtenerCantidad(rarezaCampeon); i++) {
             if (catalogo.obtener(rarezaCampeon, i).obtenerNombre().equals(campeon.obtenerNombre())) {
-                return i;
+                indice = i;
+                break;
             }
         }
-        return -1;
+        return indice;
     }
 
+    /**
+     * Determina si queda al menos una copia disponible en la reserva para la rareza indicada.
+     *
+     * @param rareza Rareza a consultar.
+     * @return true si hay al menos una copia disponible de algún campeón de esa rareza, false en caso contrario.
+     */
     private boolean hayCopiasDisponiblesRareza(Rareza rareza) {
         int indice = obtenerIndiceRareza(rareza);
         VectorEstatico<Integer> cantidadDeRareza = this.reserva.obtener(indice);
+        boolean hayCopias = false;
         for (int i = 0; i < cantidadDeRareza.tamanio(); i++) {
             if (cantidadDeRareza.obtener(i) > 0) {
-                return true;
+                hayCopias = true;
+                break;
             }
         }
-        return false;
+        return hayCopias;
     }
 
+    /**
+     * Determina si un campeón particular cuenta con copias disponibles en la reserva.
+     *
+     * @param rareza        Rareza a la que pertenece el campeón.
+     * @param indiceCampeon Posición del campeón dentro de esa rareza.
+     *                      Debe estar entre 0 y la cantidad de campeones de esa rareza menos uno.
+     * @return true si queda al menos una copia disponible de ese campeón, false en caso contrario.
+     * @throws IndiceFueraDeRangoException si el índice está fuera de rango.
+     */
     private boolean hayCopiasDisponiblesCampeones(Rareza rareza, int indiceCampeon) {
         int indiceRareza = obtenerIndiceRareza(rareza);
         VectorEstatico<Integer> cantidadDeRareza = this.reserva.obtener(indiceRareza);
+        boolean hayCopias = false;
         if (cantidadDeRareza.obtener(indiceCampeon) > 0) {
-            return true;
+            hayCopias = true;
         }
-        return false;
+        return hayCopias;
     }
 
     /**
@@ -171,15 +208,7 @@ public class Tienda {
         if (indice < 0 || indice >= obtenerCantidadOfertas()) {
             throw new PosicionInvalidaException("La oferta esta fuera de rango.");
         }
-        for (int i = 0; i < this.ofertas.tamanio() ; i++) {
-            if (this.ofertas.obtener(i) == null) {
-                continue;
-            }
-            if (i == indice) {
-                return this.ofertas.obtener(i);
-            }
-        }
-        return null;
+        return this.ofertas.obtener(indice);
     }
 
     /**
@@ -212,17 +241,37 @@ public class Tienda {
         return new Campeon(campeonComprado);
     }
 
+    /** (LO HICE YO)
+     * Calcula la cantidad de copias que representa un campeón según sus estrellas.
+     * <p>
+     * Un campeón de una estrella representa una copia, uno de dos estrellas representa
+     * tres, y uno de tres estrellas representa nueve.
+     *
+     * @param campeon Campeón a evaluar.
+     *                No puede ser nulo.
+     * @return la cantidad de copias que representa el campeón.
+     * @throws IllegalArgumentException si el campeón es nulo.
+     */
     private int devolverCopiasEstrellas(Campeon campeon) {
+        if (campeon == null) {
+            throw new IllegalArgumentException("El campeon no puede ser nulo");
+        }
+        int valor;
         switch (campeon.obtenerEstrellas()) {
             case 1:
-                return 1;
+                valor = ESTRELLAS_COPIAS_BASE;
+                break;
             case 2:
-                return 3;
+                valor = ESTRELLAS_COPIAS_DOS;
+                break;
             case 3:
-                return 9;
+                valor = ESTRELLAS_COPIAS_TRES;
+                break;
             default:
-                return 0;
+                valor = 0;
+                break;
         }
+        return valor;
     }
 
     /**
@@ -270,6 +319,11 @@ public class Tienda {
         return cantidadDeRareza.obtener(indiceCampeon);
     }
 
+    /** (LO HICE YO)
+     * Obtiene los nombres de todos los campeones presentes en el catálogo.
+     *
+     * @return un vector con los nombres de todos los campeones del catálogo.
+     */
     public VectorDinamico<String> obtenerNombresCatalogo() {
         Rareza[] rarezas = Rareza.values();
         VectorDinamico<String> nombres = new VectorDinamico<String>();
@@ -284,6 +338,16 @@ public class Tienda {
         return nombres;
     }
 
+    /** (LO HICE YO)
+     * Establece la cantidad de copias disponibles en la reserva para un campeón.
+     *
+     * @param nombre   Nombre del campeón.
+     *                 No puede ser nulo.
+     * @param cantidad Cantidad de copias a fijar.
+     *                 No puede ser negativa.
+     * @throws IllegalArgumentException     si el nombre es nulo o la cantidad es negativa.
+     * @throws CampeonNoEncontradoException si no hay un campeón con ese nombre en el catálogo
+     */
     public void establecerCopiasDisponibles(String nombre, int cantidad) {
         if (nombre == null || cantidad < 0) {
             throw new IllegalArgumentException("Nombre o cantidad invalidos.");

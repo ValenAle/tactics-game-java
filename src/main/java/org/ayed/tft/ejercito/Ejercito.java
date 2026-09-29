@@ -47,6 +47,10 @@ public class Ejercito {
     private static final int FILAS_TABLERO = 8;
     private static final int COLUMNAS_TABLERO = 8;
     private static final int ESPACIOS_JSON = 2;
+    private static final int ORO_INICIO = 0;
+    private static final int NIVEL_INICIO = 1;
+    private static final int COSTO_REFRESCO = 2;
+    
 
     /**
      * Constructor de Ejercito.
@@ -68,8 +72,8 @@ public class Ejercito {
         this.tienda = tienda;
         this.banco = banco;
         this.tablero = tablero;
-        this.oro = 0;
-        this.nivel = 1;
+        this.oro = ORO_INICIO;
+        this.nivel = NIVEL_INICIO;
         this.inventario = new VectorEstatico<Objeto>(CANTIDAD_OBJETOS_MAX);
     }
 
@@ -112,6 +116,16 @@ public class Ejercito {
         this.nivel++;
     }
 
+    /**
+     * Cuenta la cantidad de copias idénticas a un campeón que posee el jugador,
+     * considerando tanto las ubicadas en el banco como en el tablero.
+     * <p>
+     * Dos copias se consideran idénticas si coinciden en nombre y cantidad de estrellas.
+     *
+     * @param campeon Campeón de referencia a buscar.
+     *                No puede ser nulo.
+     * @return la cantidad total de copias iguales encontradas.
+     */
     private int contarCopiasIguales(Campeon campeon) {
         int contador = 0;
         for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
@@ -291,10 +305,10 @@ public class Ejercito {
      *                                  refrescarla.
      */
     public void refrescarTienda() {
-        if (this.oro < 2) {
+        if (this.oro < COSTO_REFRESCO) {
             throw new OroInsuficienteException("No hay oro suficiente");
         }
-        this.oro -= 2;
+        this.oro -= COSTO_REFRESCO;
         this.tienda.refrescar();
     }
 

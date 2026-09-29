@@ -41,10 +41,11 @@ public class Componente implements Objeto {
 
     @Override
     public int obtenerBonificacion(Estadistica estadistica) {
+        int bonificacion = 0;
         if (estadistica == this.estadistica){
-            return this.bonificacion;
+            bonificacion = this.bonificacion;
         }
-        return 0;
+        return bonificacion;
     }
 
     /**
@@ -58,10 +59,14 @@ public class Componente implements Objeto {
      */
     @Override
     public boolean equals(Object otro) {
-        if (this == otro) return true;
-        if (otro == null || !(otro instanceof Componente)) return false;
-        Componente otroComponente = (Componente) otro;
-        return this.estadistica == otroComponente.estadistica && this.bonificacion == otroComponente.bonificacion && this.nombre.equals(otroComponente.nombre);
+        boolean resultado = false;
+        if (this == otro) {
+            resultado = true;
+        } else if (otro != null && otro instanceof Componente) {
+            Componente otroComponente = (Componente) otro;
+            resultado = this.estadistica == otroComponente.estadistica && this.bonificacion == otroComponente.bonificacion && this.nombre.equals(otroComponente.nombre);
+        }
+        return resultado;
     }
 
     /**

@@ -117,6 +117,16 @@ public class Banco {
         return posicionesOcupadas;
     }
     
+    /**
+     * Coloca un campeón en la posición indicada del banco
+     *
+     * @param posicion Posición del banco donde se colocará el campeón.
+     *                 Debe estar entre 0 y obtenerCapacidad() - 1.
+     * @param campeon Campeón a colocar.
+     *                No puede ser nulo.
+     * @throws PosicionInvalidaException si la posición está fuera de rango.
+     * @throws IllegalArgumentException si el campeón es nulo.
+     */
     public void colocarPosicion (int posicion, Campeon campeon){
         if (posicion < 0 || posicion >= obtenerCapacidad()) {
             throw new PosicionInvalidaException("El indice no puede estar fuera de rango");

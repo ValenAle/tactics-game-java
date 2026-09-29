@@ -18,7 +18,14 @@ import org.json.JSONArray;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
-
+/**
+ * Gestor de persistencia y recuperación de partidas en formato JSON.
+ * <p>
+ * Coordina la serialización a disco del estado completo del juego (oro, nivel,
+ * campeones del banco y del tablero con sus estrellas y objetos, inventario y
+ * reserva de la tienda) y la reconstrucción íntegra de un {@link Ejercito} a partir
+ * de dicho archivo.
+ */
 public class ManejoArchivos {
     private static final int CANTIDAD_OBJETOS_MAX = 5;
     private static final int CANTIDAD_COPIAS_NECESARIAS = 3;
@@ -27,45 +34,69 @@ public class ManejoArchivos {
     private static final int COLUMNAS_TABLERO = 8;
     private static final int ESPACIOS_JSON = 2;
 
+    /**
+     * Convierte un objeto a su representación en formato JSONObject.
+     *
+     * @param objeto Objeto a serializar.
+     * @return el JSONObject con los datos del objeto, o null si el objeto es nulo.
+     */
     private static JSONObject armarJSONObjeto(Objeto objeto) {
-        if (objeto == null) {
-            return null;
-        }
-        JSONObject jsonObjeto = new JSONObject();
-        jsonObjeto.put("nombre", objeto.obtenerNombre());
-        Estadistica[] estadisticas = Estadistica.values();
-        for (int i = 0; i < estadisticas.length; i++) {
-            if (objeto.obtenerBonificacion(estadisticas[i]) > 0) {
-                jsonObjeto.put("estadistica", estadisticas[i].toString());
-                jsonObjeto.put("bonificacion", objeto.obtenerBonificacion(estadisticas[i]));
+        JSONObject jsonObjeto = null;
+        if (objeto != null) {
+            jsonObjeto = new JSONObject();
+            jsonObjeto.put("nombre", objeto.obtenerNombre());
+            Estadistica[] estadisticas = Estadistica.values();
+            for (int i = 0; i < estadisticas.length; i++) {
+                if (objeto.obtenerBonificacion(estadisticas[i]) > 0) {
+                    jsonObjeto.put("estadistica", estadisticas[i].toString());
+                    jsonObjeto.put("bonificacion", objeto.obtenerBonificacion(estadisticas[i]));
+                }
             }
         }
         return jsonObjeto;
     }
 
+    /**
+     * Convierte la lista de objetos equipados de un campeón a un JSONArray.
+     *
+     * @param campeon Campeón cuyos objetos equipados se van a serializar.
+     * @return un JSONArray con los objetos serializados, o null si el campeón es nulo.
+     */
     private static JSONArray armarJSONObjetos(Campeon campeon) {
-        if (campeon == null) {
-            return null;
-        }
-        JSONArray jsonObjetos = new JSONArray();
-        for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
-            jsonObjetos.put(armarJSONObjeto(campeon.obtenerObjeto(i)));
+        JSONArray jsonObjetos = null;
+        if (campeon != null) {
+            jsonObjetos = new JSONArray();
+            for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++) {
+                jsonObjetos.put(armarJSONObjeto(campeon.obtenerObjeto(i)));
+            }
         }
         return jsonObjetos;
     }
 
+    /**
+     * Convierte un campeón a su representación en formato JSONObject, incluyendo
+     * su nombre, cantidad de estrellas y objetos equipados.
+     *
+     * @param campeon Campeón a serializar.
+     * @return el JSONObject con los datos del campeón, o null si el campeón es nulo.
+     */
     private static JSONObject armarJSONCampeon(Campeon campeon) {
-        if (campeon == null) {
-            return null;
+        JSONObject jsonCampeon = null;
+        if (campeon != null) {
+            jsonCampeon = new JSONObject();
+            jsonCampeon.put("nombre", campeon.obtenerNombre());
+            jsonCampeon.put("estrellas", campeon.obtenerEstrellas());
+            jsonCampeon.put("objetos", armarJSONObjetos(campeon));
         }
-        JSONObject jsonCampeon = new JSONObject();
-        jsonCampeon.put("nombre", campeon.obtenerNombre());
-        jsonCampeon.put("estrellas", campeon.obtenerEstrellas());
-        jsonCampeon.put("objetos", armarJSONObjetos(campeon));
-
         return jsonCampeon;
     }
 
+    /**
+     * Serializa los campeones que ocupan posiciones en el banco del ejército.
+     *
+     * @param ejercito Ejército cuyo banco se va a serializar.
+     * @return un JSONArray con los campeones del banco y sus índices de posición.
+     */
     private static JSONArray armarJSONCampeonesBanco(Ejercito ejercito) {
         JSONArray jsonCampeones = new JSONArray();
         for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
@@ -78,6 +109,12 @@ public class ManejoArchivos {
         return jsonCampeones;
     }
 
+    /**
+     * Serializa los campeones desplegados en el tablero del ejército.
+     *
+     * @param ejercito Ejército cuyo tablero se va a serializar.
+     * @return un JSONArray con los campeones desplegados y sus coordenadas (fila, columna).
+     */
     private static JSONArray armarJSONTablero(Ejercito ejercito) {
         JSONArray jsonTablero = new JSONArray();
         for (int i = 0; i < ejercito.obtenerFilasDelTablero(); i++) {
@@ -93,6 +130,12 @@ public class ManejoArchivos {
         return jsonTablero;
     }
 
+    /**
+     * Serializa los objetos sin equipar presentes en el inventario del ejército.
+     *
+     * @param ejercito Ejército cuyo inventario se va a serializar.
+     * @return un JSONArray con los objetos del inventario.
+     */
     private static JSONArray armarJSONInventario(Ejercito ejercito) {
         JSONArray jsonInventario = new JSONArray();
         for (int i = 0; i < CANTIDAD_OBJETOS_MAX; i++) {
@@ -107,6 +150,12 @@ public class ManejoArchivos {
         return jsonInventario;
     }
 
+    /**
+     * Serializa la cantidad de copias disponibles en la reserva de la tienda para cada campeón.
+     *
+     * @param tienda Tienda cuya reserva se va a serializar.
+     * @return un JSONArray con los nombres de los campeones y sus copias restantes.
+     */
     private static JSONArray armarJSONReserva(Tienda tienda) {
         JSONArray jsonReserva = new JSONArray();
         VectorDinamico<String> nombres = tienda.obtenerNombresCatalogo();
@@ -120,7 +169,16 @@ public class ManejoArchivos {
         return jsonReserva;
     }
 
-
+    /**
+     * Guarda el estado completo de una partida en un archivo con formato JSON.
+     *
+     * @param ruta     Ruta del archivo a escribir.
+     *                 No puede ser nula ni vacía.
+     * @param ejercito Ejército cuyo estado se va a guardar.
+     * @param tienda   Tienda asociada a la partida.
+     * @throws IllegalArgumentException si la ruta es nula o vacía.
+     * @throws RuntimeException         si ocurre un error de entrada/salida al escribir el archivo.
+     */
     public static void guardar(String ruta, Ejercito ejercito, Tienda tienda) {
         if (ruta == null || ruta.isEmpty()) {
             throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
@@ -140,9 +198,12 @@ public class ManejoArchivos {
         }
     }
 
-
-
-
+    /**
+     * Reconstruye un objeto a partir de su representación en formato JSONObject.
+     *
+     * @param jsonObjeto JSONObject con los datos del objeto.
+     * @return el objeto reconstruido.
+     */
     private static Objeto reconstruirObjeto(JSONObject jsonObjeto) {
         String nombre = jsonObjeto.getString("nombre");
         String estadistica = jsonObjeto.getString("estadistica");
@@ -150,6 +211,12 @@ public class ManejoArchivos {
         return new Componente(nombre, Estadistica.valueOf(estadistica), bonificacion);
     }
 
+    /**
+     * Reconstruye un vector dinámico de objetos a partir de un JSONArray.
+     *
+     * @param jsonArrayObjetos JSONArray con los objetos en formato JSON.
+     * @return un vector dinámico con los objetos reconstruidos.
+     */
     private static VectorDinamico<Objeto> reconstruirObjetos(JSONArray jsonArrayObjetos) {
         VectorDinamico<Objeto> objetos = new VectorDinamico<>();
         for (int i = 0; i < jsonArrayObjetos.length(); i++) {
@@ -158,6 +225,14 @@ public class ManejoArchivos {
         return objetos;
     }
 
+    /**
+     * Reconstruye un campeón a partir de un JSONObject, aplicando sus estrellas y equipándole sus objetos.
+     *
+     * @param jsonCampeon JSONObject con los datos del campeón.
+     * @param catalogo    Catálogo con las definiciones base de los campeones.
+     * @return el campeón reconstruido.
+     * @throws CampeonNoEncontradoException si el nombre del campeón no figura en el catálogo.
+     */
     private static Campeon reconstruirCampeon(JSONObject jsonCampeon, Catalogo catalogo) {
         String nombre = jsonCampeon.getString("nombre");
         int estrellas = jsonCampeon.getInt("estrellas");
@@ -175,6 +250,13 @@ public class ManejoArchivos {
         return campeonReconstruido;
     }
 
+    /**
+     * Reconstruye y coloca los campeones en el banco según los datos del JSONArray.
+     *
+     * @param jsonArrayBanco JSONArray con los campeones del banco.
+     * @param banco          Banco donde se colocarán los campeones.
+     * @param catalogo       Catálogo para resolver los campeones guardados.
+     */
     private static void reconstruirBanco(JSONArray jsonArrayBanco, Banco banco, Catalogo catalogo) {
         for (int i = 0; i < jsonArrayBanco.length(); i++) {
             JSONObject campeonJson = jsonArrayBanco.getJSONObject(i);
@@ -184,6 +266,13 @@ public class ManejoArchivos {
         }
     }
 
+    /**
+     * Reconstruye y coloca los campeones en el tablero según las coordenadas guardadas en el JSONArray.
+     *
+     * @param jsonArrayTablero JSONArray con los campeones del tablero.
+     * @param tablero          Tablero donde se colocarán los campeones.
+     * @param catalogo         Catálogo para resolver los campeones guardados.
+     */
     private static void reconstruirTablero(JSONArray jsonArrayTablero, Tablero tablero, Catalogo catalogo) {
         for (int i = 0; i < jsonArrayTablero.length(); i++) {
             JSONObject campeonJson = jsonArrayTablero.getJSONObject(i);
@@ -194,6 +283,12 @@ public class ManejoArchivos {
         }
     }
 
+    /**
+     * Reconstruye y agrega los objetos al inventario del ejército según el JSONArray.
+     *
+     * @param jsonArrayInventario JSONArray con los objetos del inventario.
+     * @param ejercito            Ejército a cuyo inventario se incorporarán los objetos.
+     */
     private static void reconstruirInventario(JSONArray jsonArrayInventario, Ejercito ejercito) {
         for (int i = 0; i < jsonArrayInventario.length(); i++) {
             JSONObject objetoJson = jsonArrayInventario.getJSONObject(i);
@@ -202,6 +297,12 @@ public class ManejoArchivos {
         }
     }
 
+    /**
+     * Restaura las copias disponibles en la reserva de la tienda según el JSONArray.
+     *
+     * @param jsonArrayReserva JSONArray con las copias de cada campeón.
+     * @param tienda           Tienda en la que se establecerán las cantidades de copias.
+     */
     private static void reconstruirReserva(JSONArray jsonArrayReserva, Tienda tienda) {
         for (int i = 0; i < jsonArrayReserva.length(); i++) {
             JSONObject itemReservaJson = jsonArrayReserva.getJSONObject(i);
@@ -211,7 +312,20 @@ public class ManejoArchivos {
         }
     }
 
-    
+    /**
+     * Reconstruye un ejército y su tienda a partir de un archivo guardado en formato JSON.
+     *
+     * @param ruta     Ruta del archivo a leer.
+     *                 No puede ser nula ni vacía y debe existir.
+     * @param catalogo Catálogo con el que se resuelven los campeones guardados.
+     *                 No puede ser nulo.
+     * @param rng      Fuente de aleatoriedad para la tienda reconstruida.
+     *                 No puede ser nula.
+     * @return el ejército reconstruido con todo su estado original.
+     * @throws IllegalArgumentException     si algún parámetro es nulo, o la ruta es vacía.
+     * @throws ArchivoNoExistenteException  si el archivo no existe o no puede leerse.
+     * @throws CampeonNoEncontradoException si el archivo menciona un campeón que no está en el catálogo.
+     */
     public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
         if (ruta == null || ruta.isEmpty()) {
             throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");

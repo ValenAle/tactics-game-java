@@ -8,6 +8,16 @@ package org.ayed.tft.campeon;
  * menos copias hay.
  */
 public enum Rareza {
+    private static final intCOSTO_COMUN = 1;
+    private static final intCOSTO_POCO_COMUN = 2;
+    private static final intCOSTO_RARA = 3;
+    private static final intCOSTO_EPICA = 4;
+    private static final intCOSTO_LEGENDARIA = 5;
+    private static final intCOPIAS_COMUN = 36;
+    private static final intCOPIAS_POCO_COMUN = 28;
+    private static final intCOPIAS_RARA = 22;
+    private static final intCOPIAS_EPICA = 13;
+    private static final intCOPIAS_LEGENDARIA = 9;
     COMUN,
     POCO_COMUN,
     RARA,
@@ -20,20 +30,27 @@ public enum Rareza {
      * @return el costo en oro.
      */
     public int obtenerCosto() {
+        int valor;
         switch (this) {
             case COMUN:
-                return 1;
+                valor = COSTO_COMUN;
+                break;
             case POCO_COMUN:
-                return 2;
+                valor = COSTO_POCO_COMUN;
+                break;
             case RARA:
-                return 3;
+                valor = COSTO_RARA;
+                break;
             case EPICA:
-                return 4;
+                valor = COSTO_EPICA;
+                break;
             case LEGENDARIA:
-                return 5;
+                valor = COSTO_LEGENDARIA;
+                break;
             default:
-                return 0;
+                valor = 0;
         }
+        return valor;
     }
 
     /**
@@ -43,19 +60,26 @@ public enum Rareza {
      * @return la cantidad de copias iniciales.
      */
     public int obtenerCopiasIniciales() {
+        int valor;
         switch (this) {
             case COMUN:
-                return 36;
+                valor = COPIAS_COMUN;
+                break;
             case POCO_COMUN:
-                return 28;
+                valor = COPIAS_POCO_COMUN;
+                break;
             case RARA:
-                return 22;
+                valor = COPIAS_RARA;
+                break;
             case EPICA:
-                return 13;
+                valor = COPIAS_EPICA;
+                break;
             case LEGENDARIA:
-                return 9;
+                valor = COPIAS_LEGENDARIA;
+                break;
             default:
-                return 0;
+                valor = 0;
         }
+        return valor;
     }
 }

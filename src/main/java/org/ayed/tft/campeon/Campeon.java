@@ -24,6 +24,8 @@ public class Campeon {
     private VectorEstatico<Objeto> objetos;
     private static final int MAX_OBJETOS = 3;
     private static final int MAX_ESTRELLAS = 3;
+    private static final int ESTRELLA_INICIO = 1;
+    private static final int MANA_INICIO = 0;
 
     /**
      * Constructor de Campeon.
@@ -54,8 +56,8 @@ public class Campeon {
         this.nombre = nombre;
         this.rareza = rareza;
         this.base = base;
-        this.estrella = 1;
-        this.mana = 0;
+        this.estrella = ESTRELLA_INICIO;
+        this.mana = MANA_INICIO;
         this.vidaActual = base.obtenerValor(Estadistica.VIDA);
         this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
     }
@@ -78,7 +80,7 @@ public class Campeon {
         this.rareza = campeon.obtenerRareza();
         this.base = campeon.base;
         this.estrella = campeon.obtenerEstrellas();
-        this.mana = 0;
+        this.mana = MANA_INICIO;
         this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
         this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
     }
@@ -124,7 +126,7 @@ public class Campeon {
             throw new IllegalStateException("El campeón ya alcanzó el máximo de estrellas.");
         }
         this.estrella++;
-        this.mana = 0;
+        this.mana = MANA_INICIO;
         this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
     }
 
@@ -234,7 +236,7 @@ public class Campeon {
      */
     public void reiniciar() {
         this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
-        this.mana = 0;
+        this.mana = MANA_INICIO;
     }
 
     /**
@@ -313,10 +315,16 @@ public class Campeon {
      */
     @Override
     public boolean equals(Object otro) {
-        if (this == otro) return true;
-        if (otro == null || !(otro instanceof Campeon)) return false;
-        Campeon otroCampeon = (Campeon) otro;
-        return this.estrella == otroCampeon.estrella && this.nombre.equals(otroCampeon.nombre); 
+        boolean resultado;
+        if (this == otro) {
+            resultado = true;
+        } else if (otro == null || !(otro instanceof Campeon)) {
+            resultado = false;
+        } else {
+            Campeon otroCampeon = (Campeon) otro;
+            resultado = this.estrella == otroCampeon.estrella && this.nombre.equals(otroCampeon.nombre);
+        }
+        return resultado; 
     }
 
     /**
