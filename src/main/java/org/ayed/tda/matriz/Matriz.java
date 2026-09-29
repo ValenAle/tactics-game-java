@@ -94,6 +94,13 @@ public class Matriz<T> {
         }
     }
 
+    /**
+     * Valida que los índices de fila y columna se encuentren dentro de los límites de la matriz.
+     *
+     * @param i Índice de la fila a validar.
+     * @param j Índice de la columna a validar.
+     * @throws IndiceNoValidoException Si algún índice está fuera de rango (i &lt; 0, i &gt;= filas, j &lt; 0 o j &gt;= columnas).
+     */
     private void validarIndice(int i, int j) {
         if (i < 0 || i >= filas || j < 0 || j >= columnas) {
             throw new IndiceNoValidoException("El indice no es valido.");
