@@ -77,7 +77,7 @@ Estas son las suites de cada entrega:
 
 ## Aclaraciones para el corrector
 
-## Guardado de la partida
+### Guardado de la partida
 
 El formato elegido para guardar la partida es JSON, usando la librería `org.json`. 
 Se eligió este formato en lugar de un texto plano armado a mano porque permite 
