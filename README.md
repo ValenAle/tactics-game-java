@@ -77,8 +77,15 @@ Estas son las suites de cada entrega:
 
 ## Aclaraciones para el corrector
 
-Si necesitás aclarar o justificar alguna decisión de implementación,
-lo podés hacer escribiendo en esta sección del README.
+## Guardado de la partida
+
+El formato elegido para guardar la partida es JSON, usando la librería `org.json`. 
+Se eligió este formato en lugar de un texto plano armado a mano porque permite 
+representar datos anidados de forma clara, como un campeón junto con la lista de 
+objetos que tiene equipados, sin tener que inventar separadores propios (como `;`, 
+`,` o `:`) ni parsear el archivo a mano con `split`. Además, cada dato queda 
+identificado por su nombre dentro del archivo, lo que lo hace más fácil de leer 
+y reduce el riesgo de errores al reconstruir la partida.
 
 ---
 
