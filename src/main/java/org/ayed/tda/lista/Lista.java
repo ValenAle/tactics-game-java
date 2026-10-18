@@ -11,7 +11,9 @@ public class Lista<T> {
      * Constructor de Lista.
      */
     public Lista() {
-        // TODO: Completar.
+        this.primero = null;
+        this.ultimo = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -22,7 +24,18 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista es nula.
      */
     public Lista(Lista<T> lista) {
-        // TODO: Completar.
+        if (lista == null) {
+            throw new ExcepcionLista("La lista no puede ser nula");
+        }
+        this.primero = null;
+        this.ultimo = null;
+        this.cantidadDatos = 0;
+
+        Nodo<T> nodoActual = lista.primero;
+        while (nodoActual != null) {
+            agregar(nodoActual.dato);
+            nodoActual = nodoActual.siguiente;
+        }
     }
 
     /**
@@ -31,7 +44,15 @@ public class Lista<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        if (vacio()) {
+            this.primero = new Nodo<>(dato);
+            this.ultimo = this.primero;
+        } else {
+            Nodo<T> nodoNuevo = new Nodo<>(dato, this.ultimo, null);
+            this.ultimo.siguiente = nodoNuevo;
+            this.ultimo = nodoNuevo;
+        }
+        this.cantidadDatos++;
     }
 
     /**
@@ -53,7 +74,27 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void agregar(T dato, int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice > tamanio()) {
+            throw new ExcepcionLista("El indice no puede ser negativo ni mayor al tamaño de la lista.");
+        }
+
+        if (indice == tamanio()) {
+            agregar(dato);
+        } else if (indice == 0) {
+            Nodo<T> nodoNuevo = new Nodo<>(dato, null, this.primero);
+            this.primero.anterior = nodoNuevo;
+            this.primero = nodoNuevo;
+            cantidadDatos++;
+        } else {
+            Nodo<T> nodoActual = this.primero;
+            for (int i = 0; i < indice; i++) {
+                nodoActual = nodoActual.siguiente;
+            }
+            Nodo<T> nodoNuevo = new Nodo<>(dato, nodoActual.anterior, nodoActual);
+            nodoActual.anterior.siguiente = nodoNuevo;
+            nodoActual.anterior = nodoNuevo;
+            cantidadDatos++;
+        }
     }
 
     /**
@@ -63,8 +104,21 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionLista("La lista esta vacia");
+        }
+
+        Nodo<T> actual = this.ultimo;
+        T datoEliminado = actual.dato;
+        if (actual.anterior != null) {
+            this.ultimo = actual.anterior;
+            this.ultimo.siguiente = null;
+        } else {
+            this.ultimo = null;
+            this.primero = null;
+        }
+        cantidadDatos--;
+        return datoEliminado;
     }
 
     /**
@@ -85,8 +139,38 @@ public class Lista<T> {
      * @return el dato eliminado.
      */
     public T eliminar(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (indice < 0 || indice >= tamanio()) {
+            throw new ExcepcionLista("El indice no puede ser negativo ni mayor al tamaño de la lista.");
+        }
+
+        Nodo<T> actual = this.primero;
+        for (int i = 0; i < indice; i++) {
+            actual = actual.siguiente;
+        }
+
+        T datoEliminado = actual.dato;
+
+        if (actual.anterior == null) {
+            this.primero = actual.siguiente;
+            if (this.primero != null) {
+                this.primero.anterior = null;
+            } else {
+                this.ultimo = null;
+            }
+        } else if (actual.siguiente == null) {
+            this.ultimo = actual.anterior;
+            if (this.ultimo != null) {
+                this.ultimo.siguiente = null;
+            } else {
+                this.primero = null;
+            }
+        } else {
+            actual.anterior.siguiente = actual.siguiente;
+            actual.siguiente.anterior = actual.anterior;
+        }
+
+        cantidadDatos--;
+        return datoEliminado;
     }
 
     /**
@@ -99,8 +183,16 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public T dato(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (indice < 0 || indice >= tamanio()) {
+            throw new ExcepcionLista("El indice no puede ser negativo ni mayor al tamaño de la lista.");
+        }
+
+        Nodo<T> datoObtener = this.primero;
+        for (int i = 0; i < indice; i++) {
+            datoObtener = datoObtener.siguiente;
+        }
+
+        return datoObtener.dato;
     }
 
     /**
@@ -113,7 +205,15 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void modificarDato(T dato, int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice >= tamanio()) {
+            throw new ExcepcionLista("El indice no puede ser negativo ni mayor al tamaño de la lista.");
+        }
+
+        Nodo<T> actual = this.primero;
+        for (int i = 0; i < indice; i++) {
+            actual = actual.siguiente;
+        }
+        actual.dato = dato;
     }
 
     /**
@@ -122,8 +222,7 @@ public class Lista<T> {
      * @return el tamaño de la lista.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -132,8 +231,7 @@ public class Lista<T> {
      * @return true si la lista está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return this.cantidadDatos == 0;
     }
 
     /**
@@ -144,8 +242,8 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador() {
-        // TODO: Completar.
-        return (Iterador<T>) new Object();
+        IteradorLista<T> iterador = new IteradorLista<T>(this);
+        return iterador;
     }
 
     /**
@@ -160,7 +258,10 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador(int indice) {
-        // TODO: Completar.
-        return (Iterador<T>) new Object();
+        if (indice < 0 || indice > tamanio()) {
+            throw new ExcepcionLista("El indice no puede ser negativo ni mayor al tamaño de la lista.");
+        }
+        IteradorLista<T> iterador = new IteradorLista<T>(this, indice);
+        return iterador;
     }
 }

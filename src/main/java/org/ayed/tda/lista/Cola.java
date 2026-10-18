@@ -9,7 +9,9 @@ public class Cola<T> {
      * Constructor de Cola.
      */
     public Cola() {
-        // TODO: Completar.
+        this.primero = null;
+        this.ultimo = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -20,7 +22,19 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola es nula.
      */
     public Cola(Cola<T> cola) {
-        // TODO: Completar.
+        if (cola == null) {
+            throw new ExcepcionLista("La cola no puede ser nula.");
+        }
+
+        this.primero = null;
+        this.ultimo = null;
+        this.cantidadDatos = 0;
+
+        Nodo<T> nodoActual = cola.primero;
+        while (nodoActual != null) {
+            agregar(nodoActual.dato);
+            nodoActual = nodoActual.anterior;
+        }
     }
 
     /**
@@ -29,7 +43,15 @@ public class Cola<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        if (vacio()) {
+            this.primero = new Nodo<>(dato);
+            this.ultimo = this.primero;
+        } else {
+            Nodo<T> nuevoNodo = new Nodo<>(dato, null, this.primero);
+            this.ultimo.anterior = nuevoNodo;
+            this.ultimo = nuevoNodo;
+        }
+        this.cantidadDatos++;
     }
 
     /**
@@ -39,8 +61,20 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionLista("La cola no puede estar vacía");
+        }
+        Nodo<T> actual = this.primero;
+        T datoEliminado = actual.dato;
+        if (actual.anterior != null) {
+            this.primero = actual.anterior;
+            this.primero.siguiente = null;
+        } else {
+            this.ultimo = null;
+            this.primero = null;
+        }
+        this.cantidadDatos--;
+        return datoEliminado;
     }
 
     /**
@@ -50,8 +84,10 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola está vacía.
      */
     public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionLista("La cola no puede estar vacía.");
+        }
+        return this.primero.dato;
     }
 
     /**
@@ -60,8 +96,7 @@ public class Cola<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -70,7 +105,6 @@ public class Cola<T> {
      * @return true si la cola está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return this.cantidadDatos == 0;
     }
 }

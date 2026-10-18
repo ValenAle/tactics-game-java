@@ -1,6 +1,8 @@
 package org.ayed.tda.lista;
 
 import org.ayed.tda.iterador.Iterador;
+import org.ayed.tda.iterador.ExcepcionNoHayDato;
+import org.ayed.tda.iterador.ExcepcionOperacionNoPermitida;
 
 class IteradorLista<T> implements Iterador<T> {
     private Lista<T> lista;
@@ -13,7 +15,9 @@ class IteradorLista<T> implements Iterador<T> {
      * @param lista Lista a iterar.
      */
     IteradorLista(Lista<T> lista) {
-        // TODO: Completar.
+        this.lista = lista;
+        this.cursor = lista.primero;
+        this.indice = 0;
     }
 
     /**
@@ -23,50 +27,89 @@ class IteradorLista<T> implements Iterador<T> {
      * @param indice Índice inicial del iterador.
      */
     IteradorLista(Lista<T> lista, int indice) {
-        // TODO: Completar.
+        this.lista = lista;
+        Nodo<T> nodoActual = lista.primero;
+        for (int i = 0; i < indice; i++) {
+            nodoActual = nodoActual.siguiente;
+        }
+        this.cursor = nodoActual;
+        this.indice = indice;
     }
 
     @Override
     public T dato() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (this.cursor == null) {
+            throw new ExcepcionNoHayDato("No se puede acceder al dato");
+        }
+        return this.cursor.dato;
     }
 
     @Override
     public boolean haySiguiente() {
-        // TODO: Completar.
-        return true;
+        boolean haySiguiente;
+        if (this.cursor == null) {
+            haySiguiente = false;
+        } else {
+            haySiguiente = true;
+        }
+        return haySiguiente;
     }
 
     @Override
     public void siguiente() {
-        // TODO: Completar.
+        if (!haySiguiente()) {
+            throw new ExcepcionNoHayDato("No hay dato siguiente");
+        }
+        this.cursor = this.cursor.siguiente;
+        this.indice++;
     }
 
     @Override
     public boolean hayAnterior() {
-        // TODO: Completar.
-        return true;
+        boolean hayAnterior;
+        if (this.cursor == null) {
+            hayAnterior = this.indice > 0;
+        } else {
+            hayAnterior = this.cursor.anterior != null;
+        }
+        return hayAnterior;
     }
 
     @Override
     public void anterior() {
-        // TODO: Completar.
+        if (!hayAnterior()) {
+            throw new ExcepcionNoHayDato("No hay dato anterior");
+        }
+        if (this.cursor == null) {
+            this.cursor = this.lista.ultimo;
+        } else {
+            this.cursor = this.cursor.anterior;
+        }
+        this.indice--;
     }
 
     @Override
     public void agregar(T dato) {
-        // TODO: Completar.
+        lista.agregar(dato, indice);
+        this.indice++;
     }
 
     @Override
     public void modificarDato(T dato) {
-        // TODO: Completar.
+        if (this.cursor == null) {
+            throw new ExcepcionNoHayDato("No se puede modificar el dato");
+        }
+        this.cursor.dato = dato;
     }
 
     @Override
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (this.cursor == null) {
+            throw new ExcepcionNoHayDato("No se puede eliminar el dato");
+        }
+        T datoEliminado = this.cursor.dato;
+        this.cursor = this.cursor.siguiente;
+        lista.eliminar(this.indice);
+        return datoEliminado;
     }
 }
