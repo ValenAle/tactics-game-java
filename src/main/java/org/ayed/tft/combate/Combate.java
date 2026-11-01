@@ -122,6 +122,12 @@ public class Combate {
         }
     }
 
+    /**
+     * Elige al azar un objetivo vivo del equipo oponente.
+     * 
+     * @param equipoAtacante Equipo que ataca.
+     * @return un campeon vivo del equipo oponente.
+     */
     private Campeon elegirObjetivo(Equipo equipoAtacante){
         Lista<Campeon> campeonesOponentes;
 
@@ -159,6 +165,12 @@ public class Combate {
         return campeonesOponentes.dato(indiceActual);
     }
 
+    /**
+     * Verifica si hay al menos un campeon vivo en una lista de campeones.
+     * 
+     * @param campeones Lista de campeones a verificar.
+     * @return true si hay al menos un campeon vivo, false en caso contrario.
+     */
     private boolean hayCampeonesVivos(Lista<Campeon> campeones){
         boolean hayVivos = false;
         int indice = 0;
