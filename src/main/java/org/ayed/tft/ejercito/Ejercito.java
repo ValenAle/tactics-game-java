@@ -371,10 +371,14 @@ public class Ejercito {
             throw new IllegalArgumentException("El objeto no puede ser nulo");
         }
 
-        for (int i = 0; i < this.inventario.tamanio(); i++) {
+        int i = 0;
+        boolean agregado = false;
+        while (i < this.inventario.tamanio() && !agregado) {
             if (this.inventario.obtener(i) == null) {
                 this.inventario.asignar(i, objeto);
-                return;
+                agregado = true;
+            } else {
+                i++;
             }
         }
     }

@@ -33,26 +33,13 @@ public enum Rareza {
      * @return el costo en oro.
      */
     public int obtenerCosto() {
-        int valor;
-        switch (this) {
-            case COMUN:
-                valor = COSTO_COMUN;
-                break;
-            case POCO_COMUN:
-                valor = COSTO_POCO_COMUN;
-                break;
-            case RARA:
-                valor = COSTO_RARA;
-                break;
-            case EPICA:
-                valor = COSTO_EPICA;
-                break;
-            case LEGENDARIA:
-                valor = COSTO_LEGENDARIA;
-                break;
-            default:
-                valor = 0;
-        }
+        int valor = switch (this) {
+            case COMUN -> COSTO_COMUN;
+            case POCO_COMUN -> COSTO_POCO_COMUN;
+            case RARA -> COSTO_RARA;
+            case EPICA -> COSTO_EPICA;
+            case LEGENDARIA -> COSTO_LEGENDARIA;
+        };
         return valor;
     }
 
@@ -63,26 +50,13 @@ public enum Rareza {
      * @return la cantidad de copias iniciales.
      */
     public int obtenerCopiasIniciales() {
-        int valor;
-        switch (this) {
-            case COMUN:
-                valor = COPIAS_COMUN;
-                break;
-            case POCO_COMUN:
-                valor = COPIAS_POCO_COMUN;
-                break;
-            case RARA:
-                valor = COPIAS_RARA;
-                break;
-            case EPICA:
-                valor = COPIAS_EPICA;
-                break;
-            case LEGENDARIA:
-                valor = COPIAS_LEGENDARIA;
-                break;
-            default:
-                valor = 0;
-        }
+        int valor = switch (this) {
+            case COMUN -> COPIAS_COMUN;
+            case POCO_COMUN -> COPIAS_POCO_COMUN;
+            case RARA -> COPIAS_RARA;
+            case EPICA -> COPIAS_EPICA;
+            case LEGENDARIA -> COPIAS_LEGENDARIA;
+        };
         return valor;
     }
 }

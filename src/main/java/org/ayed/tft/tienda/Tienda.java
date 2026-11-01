@@ -79,10 +79,14 @@ public class Tienda {
     private int obtenerIndiceRareza(Rareza rareza) {
         Rareza[] rarezas = Rareza.values();
         int indice = -1;
-        for (int i = 0; i < rarezas.length; i++) {
+        int i = 0;
+        boolean encontrado = false;
+        while (i < rarezas.length && !encontrado) {
             if (rarezas[i] == rareza) {
                 indice = i;
-                break;
+                encontrado = true;
+            } else {
+                i++;
             }
         }
         return indice;
@@ -97,10 +101,14 @@ public class Tienda {
     private int obtenerIndiceCampeones(Campeon campeon) {
         Rareza rarezaCampeon = campeon.obtenerRareza();
         int indice = -1;
-        for (int i = 0; i < catalogo.obtenerCantidad(rarezaCampeon); i++) {
+        int i = 0;
+        boolean encontrado = false;
+        while (i < catalogo.obtenerCantidad(rarezaCampeon) && !encontrado) {
             if (catalogo.obtener(rarezaCampeon, i).obtenerNombre().equals(campeon.obtenerNombre())) {
                 indice = i;
-                break;
+                encontrado = true;
+            } else {
+                i++;
             }
         }
         return indice;
@@ -116,10 +124,12 @@ public class Tienda {
         int indice = obtenerIndiceRareza(rareza);
         VectorEstatico<Integer> cantidadDeRareza = this.reserva.obtener(indice);
         boolean hayCopias = false;
-        for (int i = 0; i < cantidadDeRareza.tamanio(); i++) {
+        int i = 0;
+        while (i < cantidadDeRareza.tamanio() && !hayCopias) {
             if (cantidadDeRareza.obtener(i) > 0) {
                 hayCopias = true;
-                break;
+            } else {
+                i++;
             }
         }
         return hayCopias;
@@ -165,21 +175,20 @@ public class Tienda {
             }
             if (candidatasRareza.tamanio() == 0) {
                 this.ofertas.asignar(k, null);
-                continue;
-            }
-            int indiceAleatorioRareza = rng.entero(0, candidatasRareza.tamanio());
-            Rareza rarezaAleatoria = candidatasRareza.obtener(indiceAleatorioRareza);
-
-            VectorDinamico<Campeon> candidatasCampeones = new VectorDinamico<Campeon>();
-            for (int i = 0; i < catalogo.obtenerCantidad(rarezaAleatoria); i++) {
-                
-                if (hayCopiasDisponiblesCampeones(rarezaAleatoria, i)) {
-                    candidatasCampeones.agregar(catalogo.obtener(rarezaAleatoria, i));
+            } else {
+                int indiceAleatorioRareza = rng.entero(0, candidatasRareza.tamanio());
+                Rareza rarezaAleatoria = candidatasRareza.obtener(indiceAleatorioRareza);
+                VectorDinamico<Campeon> candidatasCampeones = new VectorDinamico<Campeon>();
+                for (int i = 0; i < catalogo.obtenerCantidad(rarezaAleatoria); i++) {
+                    
+                    if (hayCopiasDisponiblesCampeones(rarezaAleatoria, i)) {
+                        candidatasCampeones.agregar(catalogo.obtener(rarezaAleatoria, i));
+                    }
                 }
+                int indiceAleatorioCampeon = rng.entero(0, candidatasCampeones.tamanio());
+                Campeon campeonAleatorio = candidatasCampeones.obtener(indiceAleatorioCampeon);
+                this.ofertas.asignar(k, new Campeon(campeonAleatorio));
             }
-            int indiceAleatorioCampeon = rng.entero(0, candidatasCampeones.tamanio());
-            Campeon campeonAleatorio = candidatasCampeones.obtener(indiceAleatorioCampeon);
-            this.ofertas.asignar(k, new Campeon(campeonAleatorio));
         }
     }
 
@@ -256,21 +265,12 @@ public class Tienda {
         if (campeon == null) {
             throw new IllegalArgumentException("El campeon no puede ser nulo");
         }
-        int valor;
-        switch (campeon.obtenerEstrellas()) {
-            case 1:
-                valor = ESTRELLAS_COPIAS_BASE;
-                break;
-            case 2:
-                valor = ESTRELLAS_COPIAS_DOS;
-                break;
-            case 3:
-                valor = ESTRELLAS_COPIAS_TRES;
-                break;
-            default:
-                valor = 0;
-                break;
-        }
+        int valor = switch (campeon.obtenerEstrellas()) {
+            case 1 -> ESTRELLAS_COPIAS_BASE;
+            case 2 -> ESTRELLAS_COPIAS_DOS;
+            case 3 -> ESTRELLAS_COPIAS_TRES;
+            default -> 0;
+        };
         return valor;
     }
 
