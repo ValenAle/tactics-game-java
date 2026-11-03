@@ -12,6 +12,7 @@ import org.ayed.tda.comparador.Comparador;
  */
 public class Combinador {
     private DiccionarioOrdenado<String, String> combinaciones;
+    private final static String SEPARADOR = "|";
 
     /**
      * Constructor de Combinador.
@@ -62,9 +63,9 @@ public class Combinador {
         String nombre2 = segundo.obtenerNombre();
 
         if (nombre1.compareTo(nombre2) <= 0){
-            return nombre1 + nombre2;
+            return nombre1 + SEPARADOR + nombre2;
         }else{
-            return nombre2 + nombre1;
+            return nombre2 + SEPARADOR + nombre1;
         }
     }
 
@@ -76,9 +77,8 @@ public class Combinador {
      * @param segundo Segundo componente a combinar.
      *                No puede ser nulo.
      * @return el objeto que producen.
-     * @throws IllegalArgumentException         si algún componente es nulo.
-     * @throws CombinacionNoEncontradaException si no hay una combinación para ese par
-     *                                          de componentes.
+     * @throws IllegalArgumentException si algún componente es nulo.
+     * @throws CombinacionNoEncontradaException si no hay una combinación para ese par de componentes.
      */
     public Objeto combinar(Componente primero, Componente segundo) {
         if (primero == null || segundo == null){

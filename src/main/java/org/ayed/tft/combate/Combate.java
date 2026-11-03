@@ -26,6 +26,7 @@ public class Combate {
 
     private Lista<Campeon> aliados;
     private Lista<Campeon> enemigos;
+    private Lista<String> eventos;
     private ColaPrioridad<EquiposCombate> colaPrioridad;
 
     /**
@@ -54,7 +55,7 @@ public class Combate {
 
         this.aliados = new Lista<Campeon>();
         this.enemigos = new Lista<Campeon>();
-
+        this.eventos = new Lista<String>();
         this.colaPrioridad = new ColaPrioridad<EquiposCombate>(new ComparadorPrioridades());
 
         int mitad = tablero.obtenerFilas() / 2;
@@ -94,42 +95,84 @@ public class Combate {
     public void avanzar() {
         if (obtenerResultado() == Resultado.EN_CURSO){
             this.ciclosActuales++;
-
+            this.eventos = new Lista<String>();
             boolean hayCiclos = true;
             EquiposCombate proximoCiclo;
-            Campeon campeonActual;
-            Campeon objetivo;
 
             while (!this.colaPrioridad.vacio() && hayCiclos && obtenerResultado() == Resultado.EN_CURSO){
                 proximoCiclo = this.colaPrioridad.siguiente();
 
                 if (proximoCiclo.obtenerCiclo() == this.ciclosActuales){
                     this.colaPrioridad.eliminar();
-                    campeonActual = proximoCiclo.obtenerCampeon();
-                    if (proximoCiclo.obtenerEquipo() == Equipo.ALIADO){
-                        objetivo = elegirObjetivo(Equipo.ALIADO);
-                    } else {
-                        objetivo = elegirObjetivo(Equipo.ENEMIGO);
-                    }
-                    campeonActual.atacar(objetivo, this.rng);
-                    if (campeonActual.estaVivo()){
-                        this.colaPrioridad.agregar(new EquiposCombate(campeonActual, proximoCiclo.obtenerEquipo(), this.ciclosActuales + campeonActual.obtenerEstadistica(Estadistica.CADENCIA)));
-                    }
+                    ejecutarTurno(proximoCiclo);
                 } else {
                     hayCiclos = false;
-                }
+                } 
             }
         }
     }
 
     /**
-     * Elige al azar un objetivo vivo del equipo oponente.
+     * Ejecuta el combate hasta que termine o se alcance el maximo de ciclos.
+     * 
+     * @return Resultado del combate.
+     */
+    public Resultado loopCombate(int tiempoPausa){
+        if (tiempoPausa < 0) {
+            throw new IllegalArgumentException("El tiempo de pausa no puede ser negativo.");
+        }
+
+        while (obtenerResultado() == Resultado.EN_CURSO){
+            avanzar();
+
+            if (tiempoPausa > 0){
+                try {
+                    Thread.sleep(tiempoPausa);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+        return obtenerResultado();
+    }
+
+    /**
+     * Ejecuta la accion de un campeon vivo.
+     * Si el campeon no esta vivo, no hace nada.
+     * 
+     * @param turno Turno a ejecutar, con el campeón, su bando y su ciclo.
+     */
+    private void ejecutarTurno(EquiposCombate turno) {
+        Campeon campeonActual = turno.obtenerCampeon();
+        Campeon objetivo;
+
+        if (campeonActual.estaVivo()) {
+            objetivo = elegirObjetivo(turno.obtenerEquipo());
+            campeonActual.atacar(objetivo, this.rng);
+            registrarAtaque(turno.obtenerEquipo(), campeonActual, "ataca a" ,objetivo);
+
+            if (campeonActual.obtenerMana() >= campeonActual.obtenerEstadistica(Estadistica.MANA_MAXIMO) && obtenerResultado() == Resultado.EN_CURSO) {
+                if (!objetivo.estaVivo()) {
+                    objetivo = elegirObjetivo(turno.obtenerEquipo());
+                }
+                campeonActual.lanzarHabilidad(objetivo, this.rng);
+                registrarAtaque(turno.obtenerEquipo(), campeonActual, "lanza habilidad a" ,objetivo);
+            }
+
+            int proximoCiclo = this.ciclosActuales + campeonActual.obtenerEstadistica(Estadistica.CADENCIA);
+            this.colaPrioridad.agregar(new EquiposCombate(campeonActual, turno.obtenerEquipo(), proximoCiclo));
+        }
+    }
+
+    /**
+     * Elige al azar un campeon vivo del equipo oponente.
      * 
      * @param equipoAtacante Equipo que ataca.
      * @return un campeon vivo del equipo oponente.
      */
     private Campeon elegirObjetivo(Equipo equipoAtacante){
         Lista<Campeon> campeonesOponentes;
+        Campeon oponente;
 
         if (equipoAtacante == Equipo.ALIADO){
             campeonesOponentes = this.enemigos;
@@ -139,7 +182,7 @@ public class Combate {
 
         int contarOponentesVivos = 0;
         for (int i = 0; i < campeonesOponentes.tamanio(); i++){
-            Campeon oponente = campeonesOponentes.dato(i);
+            oponente = campeonesOponentes.dato(i);
             if (oponente.estaVivo()){
                 contarOponentesVivos++;
             } 
@@ -150,7 +193,7 @@ public class Combate {
         int contador = 0;
         boolean encontrado = false;
         while (indiceActual < campeonesOponentes.tamanio() && !encontrado){
-            Campeon oponente = campeonesOponentes.dato(indiceActual);
+            oponente = campeonesOponentes.dato(indiceActual);
             if (oponente.estaVivo()){
                 if (contador == indiceAleatorio){
                     encontrado = true;
@@ -200,5 +243,36 @@ public class Combate {
             resultado = Resultado.EMPATE;
         }
         return resultado;
+    }
+
+    /**
+     * Registra un ataque en la lista de eventos.
+     * 
+     * @param equipo Equipo que ataca.
+     * @param atacante Campeon que ataca.
+     * @param accion Accion realizada.
+     * @param objetivo Campeon objetivo.
+     */
+    private void registrarAtaque(Equipo equipo, Campeon atacante, String accion, Campeon objetivo){
+        this.eventos.agregar("[" + equipo + "] " + atacante.obtenerNombre() + " " + accion + " " + objetivo.obtenerNombre() + " (vida restante: " + objetivo.obtenerVidaActual() + ")");
+        if (!objetivo.estaVivo()) {
+            this.eventos.agregar(objetivo.obtenerNombre() + " fue derrotado");
+        }
+    }
+
+    /**
+     * Obtiene la lista de eventos ocurridos en el combate.
+     * @return Lista de eventos.
+     */
+    public Lista<String> obtenerEventos(){
+        return new Lista<String>(this.eventos);
+    }
+
+    public Tablero obtenerTablero() {
+        return this.tablero;
+    }
+
+    public int obtenerCiclosActuales() {
+        return this.ciclosActuales;
     }
 }

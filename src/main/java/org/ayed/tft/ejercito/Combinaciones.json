@@ -1,0 +1,79 @@
+{
+    "combinaciones": [
+        {
+            "primero": "Espada B.F.",
+            "segundo": "Espada B.F.",
+            "resultado": "Filo de la Muerte"
+        },
+        {
+            "primero": "Espada B.F.",
+            "segundo": "Cinturon de Gigante",
+            "resultado": "Espada Guardiana"
+        },
+        {
+            "primero": "Espada B.F.",
+            "segundo": "Vara Innecesariamente Grande",
+            "resultado": "Hoja Arcana"
+        },
+        {
+            "primero": "Espada B.F.",
+            "segundo": "Chaleco de Cadenas",
+            "resultado": "Coraza Afilada"
+        },
+        {
+            "primero": "Espada B.F.",
+            "segundo": "Arco Recurvo",
+            "resultado": "Cazador de Gigantes"
+        },
+        {
+            "primero": "Cinturon de Gigante",
+            "segundo": "Cinturon de Gigante",
+            "resultado": "Corazon de Acero"
+        },
+        {
+            "primero": "Cinturon de Gigante",
+            "segundo": "Vara Innecesariamente Grande",
+            "resultado": "Tunica de Sabio"
+        },
+        {
+            "primero": "Cinturon de Gigante",
+            "segundo": "Chaleco de Cadenas",
+            "resultado": "Armadura de Titan"
+        },
+        {
+            "primero": "Cinturon de Gigante",
+            "segundo": "Arco Recurvo",
+            "resultado": "Guardian Vigia"
+        },
+        {
+            "primero": "Vara Innecesariamente Grande",
+            "segundo": "Vara Innecesariamente Grande",
+            "resultado": "Cetro del Archimago"
+        },
+        {
+            "primero": "Vara Innecesariamente Grande",
+            "segundo": "Chaleco de Cadenas",
+            "resultado": "Manto Arcano"
+        },
+        {
+            "primero": "Vara Innecesariamente Grande",
+            "segundo": "Arco Recurvo",
+            "resultado": "Arco Encantado"
+        },
+        {
+            "primero": "Chaleco de Cadenas",
+            "segundo": "Chaleco de Cadenas",
+            "resultado": "Muro de Hierro"
+        },
+        {
+            "primero": "Chaleco de Cadenas",
+            "segundo": "Arco Recurvo",
+            "resultado": "Centinela"
+        },
+        {
+            "primero": "Arco Recurvo",
+            "segundo": "Arco Recurvo",
+            "resultado": "Ballesta Doble"
+        }
+    ]
+}

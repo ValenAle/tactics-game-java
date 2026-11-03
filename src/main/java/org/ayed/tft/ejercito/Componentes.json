@@ -1,0 +1,29 @@
+{
+    "componentes": [
+        {
+            "nombre": "Espada B.F.",
+            "estadistica": "DANIO",
+            "bonificacion": 15
+        },
+        {
+            "nombre": "Cinturon de Gigante",
+            "estadistica": "VIDA",
+            "bonificacion": 150
+        },
+        {
+            "nombre": "Vara Innecesariamente Grande",
+            "estadistica": "MANA_POR_ATAQUE",
+            "bonificacion": 5
+        },
+        {
+            "nombre": "Chaleco de Cadenas",
+            "estadistica": "VIDA",
+            "bonificacion": 80
+        },
+        {
+            "nombre": "Arco Recurvo",
+            "estadistica": "RANGO",
+            "bonificacion": 1
+        }
+    ]
+}

@@ -12,6 +12,8 @@ import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.OfertaVaciaException;
 import org.ayed.tft.tienda.Tienda;
 import org.ayed.tda.vector.VectorEstatico;
+import org.ayed.tft.objeto.Combinador;
+import org.ayed.tft.objeto.Componente;
 
 /**
  * Ejército del jugador.
@@ -414,7 +416,7 @@ public class Ejercito {
         }
         Objeto objeto = this.inventario.obtener(indiceObjeto);
         campeon.equipar(objeto);
-        this.inventario.limpiar(indiceObjeto);    
+        this.quitarDelInventario(indiceObjeto);       
     }
 
     /**
@@ -565,5 +567,47 @@ public class Ejercito {
             throw new IllegalArgumentException("La fuente de aleatoriedad no puede ser nula");
         }
         return ManejoArchivos.cargar(ruta, catalogo, rng);
+    }
+
+    /**
+     * Metodo  que devuelve el tablero del jugador 
+     */
+    public Tablero obtenerTablero() {
+        return this.tablero;  
+    }
+
+    /**
+     * Metodo que devuelve la tienda del jugador
+     */
+    public Tienda obtenerTienda() {
+        return this.tienda;
+    }
+
+    private void quitarDelInventario(int indice) {
+        int cantidad = obtenerCantidadObjetos();
+        for (int i = indice; i < cantidad - 1; i++) {
+            this.inventario.asignar(i, this.inventario.obtener(i + 1));
+        }
+        this.inventario.limpiar(cantidad - 1);
+    }
+
+    public void combinarObjetos(int indiceA, int indiceB, Combinador combinador) {
+        if (combinador == null) {
+            throw new IllegalArgumentException("El combinador no puede ser nulo");
+        }
+        if (indiceA == indiceB) {
+            throw new IllegalArgumentException("Hay que elegir dos objetos distintos");
+        }
+        Objeto a = obtenerObjeto(indiceA);
+        Objeto b = obtenerObjeto(indiceB);
+        if (!(a instanceof Componente) || !(b instanceof Componente)) {
+            throw new IllegalArgumentException("Solo se pueden combinar componentes");
+        }
+
+        Objeto resultado = combinador.combinar((Componente) a, (Componente) b);
+
+        quitarDelInventario(Math.max(indiceA, indiceB));
+        quitarDelInventario(Math.min(indiceA, indiceB));
+        agregarObjeto(resultado);
     }
 }

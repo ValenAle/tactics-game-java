@@ -20,8 +20,16 @@ public class ObjetoCombinado implements Objeto {
      * @param nombre Nombre del objeto combinado.
      * @param primero Primer componente.
      * @param segundo Segundo componente.
+     *
+     * @throws IllegalArgumentException Si el nombre es nulo o vacio, o si los componentes son nulos.
      */
     public ObjetoCombinado(String nombre, Componente primero, Componente segundo){
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre no puede ser nulo o vacio.");
+        }
+        if (primero == null || segundo == null) {
+            throw new IllegalArgumentException("Los componentes no pueden ser nulos.");
+        }
         this.nombre = nombre;
         this.primero = primero;
         this.segundo = segundo;
