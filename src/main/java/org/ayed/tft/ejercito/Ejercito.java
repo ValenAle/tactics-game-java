@@ -583,6 +583,9 @@ public class Ejercito {
         return this.tienda;
     }
 
+    /**
+     * Metodo para quitar un objeto del Inventario
+     */
     private void quitarDelInventario(int indice) {
         int cantidad = obtenerCantidadObjetos();
         for (int i = indice; i < cantidad - 1; i++) {
@@ -591,6 +594,15 @@ public class Ejercito {
         this.inventario.limpiar(cantidad - 1);
     }
 
+    /**
+     * Combina dos componentes del inventario y agrega el resultado al mismo.
+     * @param indiceA    Posicion del primer componente.
+     * @param indiceB    Posicion del segundo componente.
+     * @param combinador Combinador con las recetas disponibles.
+     * @throws IllegalArgumentException si el combinador es nulo, los indices son iguales
+     *                                  o alguno de los objetos no es un componente.
+     * @throws PosicionInvalidaException si algun indice esta fuera de rango.
+     */
     public void combinarObjetos(int indiceA, int indiceB, Combinador combinador) {
         if (combinador == null) {
             throw new IllegalArgumentException("El combinador no puede ser nulo");

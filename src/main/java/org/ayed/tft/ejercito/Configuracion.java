@@ -17,9 +17,6 @@ import org.json.JSONObject;
 
 /**
  * Carga campeones, componentes y combinaciones desde archivos JSON.
- * <p>
- * Cada archivo es un objeto con un único arreglo: "campeones", "componentes"
- * o "combinaciones". El formato está documentado en el README.
  */
 public class Configuracion {
 
@@ -96,8 +93,8 @@ public class Configuracion {
      * @throws IllegalArgumentException si el JSON es inválido o nombra un
      *                                  componente inexistente.
      */
-    public static Combinador cargarCombinaciones(String ruta, Lista<Componente> componentes)
-            throws IOException {
+    public static Combinador cargarCombinaciones(String ruta, Lista<Componente> componentes) 
+        throws IOException {
         Combinador combinador = new Combinador();
         JSONArray arreglo = leerArreglo(ruta, CLAVE_COMBINACIONES);
 
@@ -116,7 +113,9 @@ public class Configuracion {
         return combinador;
     }
 
-    /** Abre el archivo una sola vez y devuelve el arreglo indicado. */
+    /** 
+     * Abre el archivo una sola vez y devuelve el arreglo indicado. 
+     */
     private static JSONArray leerArreglo(String ruta, String clave) throws IOException {
         String contenido = Files.readString(Paths.get(ruta));
         try {
@@ -127,6 +126,13 @@ public class Configuracion {
         }
     }
 
+    /**
+     * Busca un componente por su nombre dentro de una lista de componentes.
+     * @param componentes Lista de componentes disponibles.
+     * @param nombre      Nombre del componente a buscar.
+     * @return El componente encontrado.
+     * @throws IllegalArgumentException si no se encuentra ningún componente con ese nombre.
+     */
     private static Componente buscarComponente(Lista<Componente> componentes, String nombre) {
         Componente encontrado = null;
         int i = 0;

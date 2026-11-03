@@ -32,6 +32,9 @@ public class Juego {
     private Combinador combinador;
     private RNG rng;
 
+    /**
+     * Constructor del Juego por consola
+     */
     public Juego(Ejercito ejercito, Catalogo catalogo, Combinador combinador, RNG rng) {
         this.entrada = new Scanner(System.in);
         this.ejercito = ejercito;
@@ -40,6 +43,9 @@ public class Juego {
         this.rng = rng;
     }
 
+    /**
+     * Inicia el bucle principal del juego.
+     */
     public void iniciar() {
         boolean salir = false;
         while (!salir) {
@@ -68,6 +74,9 @@ public class Juego {
         entrada.close();
     }
 
+    /**
+     * Muestra por consola el oro, nivel y opciones disponibles.
+     */
     private void mostrarMenu() {
         System.out.println("\nOro: " + ejercito.obtenerOro() + " | Nivel: " + ejercito.obtenerNivel());
         System.out.println("Opciones:\n"
@@ -85,6 +94,9 @@ public class Juego {
         System.out.print("Ingrese una opcion: ");
     }
 
+    /**
+     * Lee un numero entero desde la entrada estandar con validacion.
+     */
     private int leerEntero(String mensaje) {
         Integer valor = null;
         while (valor == null) {
@@ -98,6 +110,9 @@ public class Juego {
         return valor;
     }
 
+    /**
+     * Muestra las ofertas actuales disponibles en la tienda
+     */
     private void listarOfertas() {
         Tienda tienda = ejercito.obtenerTienda();
         for (int i = 0; i < tienda.obtenerCantidadOfertas(); i++) {
@@ -106,6 +121,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Muestra los campeones alojados en el banco del jugador.
+     */
     private void listarBanco() {
         for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
             Campeon c = ejercito.obtenerDelBanco(i);
@@ -113,6 +131,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Muestra los objetos disponibles en el inventario
+     */
     private void listarInventario() {
         for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++) {
             Objeto o = ejercito.obtenerObjeto(i);
@@ -120,6 +141,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Solicita una oferta al usuario y compra el campeon correspondiente.
+     */
     private void comprar() {
         System.out.println("Ofertas actuales:");
         listarOfertas();
@@ -127,12 +151,18 @@ public class Juego {
         System.out.println("¡Campeon comprado con exito!");
     }
 
+    /**
+     * Refresca las ofertas de la tienda a cambio de oro.
+     */
     private void refrescar() {
         ejercito.refrescarTienda();
         System.out.println("Tienda refrescada. Ofertas actuales:");
         listarOfertas();
     }
 
+    /**
+     * Vende un campeon ubicado en el tablero o en el banco.
+     */
     private void vender() {
         System.out.print("Vender del tablero o del banco? (tablero/banco): ");
         String opcion = entrada.nextLine().trim().toLowerCase();
@@ -148,6 +178,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Mueve un campeon desde el banco hacia una celda del tablero.
+     */
     private void desplegar() {
         listarBanco();
         int indice = leerEntero("Numero de campeon a desplegar: ");
@@ -157,6 +190,9 @@ public class Juego {
         System.out.println("¡Campeon desplegado con exito!");
     }
 
+    /**
+     * Mueve un campeon desde el tablero de vuelta al banco.
+     */
     private void replegar() {
         int fila = leerEntero("Fila origen (4 a 7): ");
         int columna = leerEntero("Columna origen (0 a 7): ");
@@ -164,6 +200,9 @@ public class Juego {
         System.out.println("¡Campeon replegado con exito!");
     }
 
+    /**
+     * Equipa un objeto del inventario a un campeon del tablero.
+     */
     private void equipar() {
         if (ejercito.obtenerCantidadObjetos() == 0) {
             System.out.println("No hay objetos disponibles para equipar.");
@@ -177,6 +216,9 @@ public class Juego {
         System.out.println("¡Objeto equipado con exito!");
     }
 
+    /**
+     * Combina dos componentes del inventario en un objeto combinado.
+     */
     private void combinar() {
         if (ejercito.obtenerCantidadObjetos() < 2) {
             System.out.println("Hacen falta al menos dos objetos para combinar.");
@@ -189,18 +231,27 @@ public class Juego {
         System.out.println("¡Objetos combinados con exito!");
     }
 
+    /**
+     * Guarda el estado actual de la partida en un archivo.
+     */
     private void guardar() {
         System.out.print("Nombre del archivo: ");
         ejercito.guardar(entrada.nextLine().trim());
         System.out.println("Juego guardado correctamente.");
     }
 
+    /**
+     * Carga el estado de una partida guardada previamente.
+     */
     private void cargar() {
         System.out.print("Nombre del archivo: ");
         this.ejercito = Ejercito.cargar(entrada.nextLine().trim(), catalogo, rng);
         System.out.println("Juego cargado correctamente.");
     }
 
+    /**
+     * Prepara el tablero, simula la ronda de combate e informa el resultado.
+     */
     private void combatir() {
         Tablero tablero = ejercito.obtenerTablero();
         if (!hayCampeonesEnMitad(tablero, tablero.obtenerFilas() / 2, tablero.obtenerFilas())) {
@@ -230,6 +281,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Verifica si existen campeones dentro de un rango de filas del tablero.
+     */
     private boolean hayCampeonesEnMitad(Tablero tablero, int desde, int hasta) {
         boolean hay = false;
         for (int i = desde; i < hasta && !hay; i++) {
@@ -240,6 +294,9 @@ public class Juego {
         return hay;
     }
 
+    /**
+     * Despliega los campeones enemigos predefinidos en la mitad superior.
+     */
     private void colocarEnemigos(Tablero tablero) {
         for (int i = 0; i < ENEMIGOS.length; i++) {
             Campeon enemigo = new Campeon(catalogo.obtener(ENEMIGOS[i]));
@@ -247,6 +304,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Quita del tablero a todos los campeones de la mitad superior enemiga.
+     */
     private void retirarEnemigos(Tablero tablero) {
         for (int i = 0; i < tablero.obtenerFilas() / 2; i++) {
             for (int j = 0; j < tablero.obtenerColumnas(); j++) {
@@ -257,6 +317,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Restaura la vida completa y reinicia el mana de los campeones aliados.
+     */
     private void reiniciarAliados(Tablero tablero) {
         for (int i = tablero.obtenerFilas() / 2; i < tablero.obtenerFilas(); i++) {
             for (int j = 0; j < tablero.obtenerColumnas(); j++) {
@@ -267,6 +330,9 @@ public class Juego {
         }
     }
 
+    /**
+     * Pausa la ejecucion del hilo durante una cantidad de milisegundos.
+     */
     private void pausar(int milisegundos) {
         try {
             Thread.sleep(milisegundos);
