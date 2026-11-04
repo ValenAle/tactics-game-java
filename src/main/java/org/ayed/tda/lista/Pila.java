@@ -8,7 +8,8 @@ public class Pila<T> {
      * Constructor de Pila.
      */
     public Pila() {
-        // TODO: Completar.
+        this.ultimo = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -19,7 +20,25 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila es nula.
      */
     public Pila(Pila<T> pila) {
-        // TODO: Completar.
+        if (pila == null) {
+            throw new ExcepcionLista("La pila no puede ser nula");
+        }
+        this.ultimo = null;
+        this.cantidadDatos = 0;
+        agregarDatos(pila.ultimo);
+    }
+
+    /**
+     * Metodo auxiliar para copiar los datos de una pila a otra.
+     * 
+     * @param nodoActual Nodo de la pila a copiar.
+     */
+    private void agregarDatos(Nodo<T> nodoActual) {
+        if (nodoActual == null) {
+            return;
+        }
+        agregarDatos(nodoActual.anterior);
+        this.agregar(nodoActual.dato);
     }
 
     /**
@@ -28,7 +47,14 @@ public class Pila<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        if (vacio()) {
+            this.ultimo = new Nodo<>(dato);
+        } else {
+            Nodo<T> nodoNuevo = new Nodo<>(dato, this.ultimo, null);
+            this.ultimo.siguiente = nodoNuevo;
+            this.ultimo = nodoNuevo;
+        }
+        this.cantidadDatos++;
     }
 
     /**
@@ -38,8 +64,20 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionLista("La pila no puede estar vacía");
+        }
+
+        Nodo<T> actual = this.ultimo;
+        T datoEliminado = actual.dato;
+        if (actual.anterior != null) {
+            this.ultimo = actual.anterior;
+            this.ultimo.siguiente = null;
+        } else {
+            this.ultimo = null;
+        }
+        this.cantidadDatos--;
+        return datoEliminado;
     }
 
     /**
@@ -49,8 +87,10 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionLista("La pila no puede estar vacía");
+        }
+        return this.ultimo.dato;
     }
 
     /**
@@ -59,8 +99,7 @@ public class Pila<T> {
      * @return el tamaño de la pila.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -69,7 +108,6 @@ public class Pila<T> {
      * @return true si la pila está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return this.cantidadDatos == 0;
     }
 }

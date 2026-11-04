@@ -1,5 +1,8 @@
 package org.ayed.tft.objeto;
 
+import org.ayed.tda.diccionario.DiccionarioOrdenado;
+import org.ayed.tda.comparador.Comparador;
+
 /**
  * Combinaciones de componentes conocidas.
  * <p>
@@ -8,13 +11,26 @@ package org.ayed.tft.objeto;
  * resultado.
  */
 public class Combinador {
+    private DiccionarioOrdenado<String, String> combinaciones;
+    private final static String SEPARADOR = "|";
+
     /**
      * Constructor de Combinador.
      * <p>
      * Crea un combinador sin ninguna combinación conocida.
      */
     public Combinador() {
-        // TODO: Completar.
+        this.combinaciones = new DiccionarioOrdenado<String, String>(new ComparadorStrings());
+    }
+
+    /**
+     * Comparador alfabético para las claves de combinaciones.
+     */
+    private static class ComparadorStrings implements Comparador<String> {
+        @Override
+        public int comparar(String dato1, String dato2) {
+            return dato1.compareTo(dato2);
+        }
     }
 
     /**
@@ -31,7 +47,26 @@ public class Combinador {
      * @throws IllegalArgumentException si algún componente es nulo, o el nombre es nulo o vacío.
      */
     public void agregar(Componente primero, Componente segundo, String nombreResultante) {
-        // TODO: Completar.
+        if (primero == null || segundo == null || nombreResultante == null || nombreResultante.isEmpty()){
+            throw new IllegalArgumentException("Componentes y nombre no pueden ser nulos, y nombre no puede ser vacío");
+        }
+
+        String clave = armarClave(primero, segundo);
+        this.combinaciones.agregar(clave, nombreResultante);
+    }
+
+    /**
+     * Ordena los nombres de los componentes y los concatena.
+     */
+    private String armarClave(Componente primero, Componente segundo){
+        String nombre1 = primero.obtenerNombre();
+        String nombre2 = segundo.obtenerNombre();
+
+        if (nombre1.compareTo(nombre2) <= 0){
+            return nombre1 + SEPARADOR + nombre2;
+        } else {
+            return nombre2 + SEPARADOR + nombre1;
+        }
     }
 
     /**
@@ -42,12 +77,21 @@ public class Combinador {
      * @param segundo Segundo componente a combinar.
      *                No puede ser nulo.
      * @return el objeto que producen.
-     * @throws IllegalArgumentException         si algún componente es nulo.
-     * @throws CombinacionNoEncontradaException si no hay una combinación para ese par
-     *                                          de componentes.
+     * @throws IllegalArgumentException si algún componente es nulo.
+     * @throws CombinacionNoEncontradaException si no hay una combinación para ese par de componentes.
      */
     public Objeto combinar(Componente primero, Componente segundo) {
-        // TODO: Completar.
-        return null;
+        if (primero == null || segundo == null){
+            throw new IllegalArgumentException("Componentes no pueden ser nulos");
+        }
+
+        String clave = armarClave(primero, segundo);
+        String nombreObjeto = this.combinaciones.obtenerValor(clave);
+        
+        if (nombreObjeto == null){
+            throw new CombinacionNoEncontradaException("No hay una combinación para ese par de componentes");
+        }
+
+        return new ObjetoCombinado(nombreObjeto, primero, segundo);
     }
 }

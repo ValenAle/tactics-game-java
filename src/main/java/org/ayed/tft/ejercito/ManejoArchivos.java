@@ -28,7 +28,6 @@ import java.nio.file.Paths;
  */
 public class ManejoArchivos {
     private static final int CANTIDAD_OBJETOS_MAX = 5;
-    private static final int CANTIDAD_COPIAS_NECESARIAS = 3;
     private static final int CAPACIDAD_BANCO = 9;
     private static final int FILAS_TABLERO = 8;
     private static final int COLUMNAS_TABLERO = 8;
@@ -180,10 +179,6 @@ public class ManejoArchivos {
      * @throws RuntimeException         si ocurre un error de entrada/salida al escribir el archivo.
      */
     public static void guardar(String ruta, Ejercito ejercito, Tienda tienda) {
-        if (ruta == null || ruta.isEmpty()) {
-            throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
-        }
-
         try (BufferedWriter guardarArchivo = new BufferedWriter(new FileWriter(ruta))) {
             JSONObject json = new JSONObject();
             json.put("oro", ejercito.obtenerOro());
@@ -327,16 +322,6 @@ public class ManejoArchivos {
      * @throws CampeonNoEncontradoException si el archivo menciona un campeón que no está en el catálogo.
      */
     public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
-        if (ruta == null || ruta.isEmpty()) {
-            throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
-        }
-        if (catalogo == null) {
-            throw new IllegalArgumentException("El catalogo no puede ser nulo");
-        }
-        if (rng == null) {
-            throw new IllegalArgumentException("La fuente de aleatoriedad no puede ser nula");
-        }
-
         try {
             String contenido = Files.readString(Paths.get(ruta));
             JSONObject json = new JSONObject(contenido);

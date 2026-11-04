@@ -46,7 +46,10 @@ public class VectorDinamico<T> {
         }
     }
 
-   // Redimensiona la capacidad del vector
+   /**
+    * Redimensiona la capacidad del vector
+    * @param nuevaCapacidad capacidad a redimensionar
+    */
     @SuppressWarnings("unchecked")
     private void redimensionar(int nuevaCapacidad) {
         T[] nuevoVector = (T[]) new Object[nuevaCapacidad];

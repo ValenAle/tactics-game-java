@@ -68,29 +68,14 @@ public class Estadisticas {
         if (estadistica == null){
             throw new IllegalArgumentException("La estadistica no puede ser nula.");
         }
-        int valor;
-        switch (estadistica){
-            case VIDA:
-                valor = vida;
-                break;
-            case DANIO:
-                valor = danio;
-                break;
-            case RANGO:
-                valor = rango;
-                break;
-            case CADENCIA:
-                valor = cadencia;
-                break;
-            case MANA_MAXIMO:
-                valor = manaMaximo;
-                break;
-            case MANA_POR_ATAQUE:
-                valor = manaPorAtaque;
-                break;
-            default:
-                valor = 0;
-        }
+        int valor = switch (estadistica) {
+            case VIDA -> this.vida;
+            case DANIO -> this.danio;
+            case RANGO -> this.rango;
+            case CADENCIA -> this.cadencia;
+            case MANA_MAXIMO -> this.manaMaximo;
+            case MANA_POR_ATAQUE -> this.manaPorAtaque;
+        };
         return valor;
     }
 }

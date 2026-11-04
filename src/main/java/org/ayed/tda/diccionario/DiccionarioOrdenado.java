@@ -1,6 +1,7 @@
 package org.ayed.tda.diccionario;
 
 import org.ayed.tda.comparador.Comparador;
+import org.ayed.tda.lista.Cola;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.tupla.Tupla;
 
@@ -31,7 +32,12 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el comparador es nulo.
      */
     public DiccionarioOrdenado(Comparador<C> comparador) {
-        // TODO: Completar.
+        if (comparador == null) {
+            throw new ExcepcionDiccionario("El comparador no puede ser nulo.");
+        }
+        this.raiz = null;
+        this.comparador = comparador;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -44,7 +50,39 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public DiccionarioOrdenado(DiccionarioOrdenado<C, V> diccionarioOrdenado) {
-        // TODO: Completar.
+        if (diccionarioOrdenado == null) {
+            throw new ExcepcionDiccionario("El diccionario no puede ser nulo.");
+        }
+
+        this.comparador = diccionarioOrdenado.comparador;
+        this.cantidadDatos = diccionarioOrdenado.cantidadDatos;
+        this.raiz = clonarSubarbol(diccionarioOrdenado.raiz);
+    }
+
+    /**
+     * Crea una copia de un subárbol.
+     * 
+     * @param nodo Nodo inicial.
+     * @return una copia del subárbol.
+     */
+    private Nodo<C, V> clonarSubarbol(Nodo<C, V> nodo) {
+        if (nodo == null) {
+            return null;
+        }
+
+        Nodo<C, V> nodoCopia = new Nodo<>(nodo.clave, nodo.valor);
+
+        nodoCopia.hijoIzquierdo = clonarSubarbol(nodo.hijoIzquierdo);
+        if (nodoCopia.hijoIzquierdo != null) {
+            nodoCopia.hijoIzquierdo.padre = nodoCopia;
+        }
+
+        nodoCopia.hijoDerecho = clonarSubarbol(nodo.hijoDerecho);
+        if (nodoCopia.hijoDerecho != null) {
+            nodoCopia.hijoDerecho.padre = nodoCopia;
+        }
+        
+        return nodoCopia;
     }
 
     /**
@@ -54,8 +92,11 @@ public class DiccionarioOrdenado<C, V> {
      * @return el sucesor inmediato.
      */
     private Nodo<C, V> obtenerSucesorInmediato(Nodo<C, V> nodo) {
-        // TODO: Completar.
-        return new Nodo<>((C) new Object(), (V) new Object());
+        Nodo<C, V> actual = nodo.hijoDerecho;
+        while (actual.hijoIzquierdo != null) {
+            actual = actual.hijoIzquierdo;
+        }
+        return actual;
     }
 
     /**
@@ -69,8 +110,41 @@ public class DiccionarioOrdenado<C, V> {
      * anterior, devuelve null.
      */
     public V agregar(C clave, V valor) {
-        // TODO: Completar.
-        return (V) new Object();
+        V valorAnterior = null;
+        if (vacio()) {
+            this.raiz = new Nodo<>(clave, valor);
+            this.cantidadDatos++;
+        } else {
+            Nodo<C, V> actual = this.raiz;
+            boolean insertado = false;
+
+            while (!insertado) {
+                int comparacion = this.comparador.comparar(clave, actual.clave);
+
+                if (comparacion > 0) {
+                    if (actual.hijoDerecho == null) {
+                        actual.hijoDerecho = new Nodo<>(clave, valor, actual);
+                        this.cantidadDatos++;
+                        insertado = true;
+                    } else {
+                        actual = actual.hijoDerecho;
+                    }
+                } else if (comparacion < 0) {
+                    if (actual.hijoIzquierdo == null) {
+                        actual.hijoIzquierdo = new Nodo<>(clave, valor, actual);
+                        this.cantidadDatos++;
+                        insertado = true;
+                    } else {
+                        actual = actual.hijoIzquierdo;
+                    }
+                } else {
+                    valorAnterior = actual.valor;
+                    actual.valor = valor;
+                    insertado = true;
+                }
+            }
+        }
+        return valorAnterior;
     }
 
     /**
@@ -86,8 +160,81 @@ public class DiccionarioOrdenado<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+        V valorEliminado = null;
+
+        if (clave != null || this.raiz != null) {
+            Nodo<C, V> nodoActual = this.raiz;
+            boolean eliminado = false; 
+        
+            while (nodoActual != null && !eliminado) {
+                int comparacion = this.comparador.comparar(clave, nodoActual.clave);
+
+                if (comparacion == 0) {
+                    valorEliminado = nodoActual.valor;
+
+                    if (nodoActual.hijoDerecho == null && nodoActual.hijoIzquierdo == null) {
+                        Nodo<C, V> nodoPadre = nodoActual.padre;
+                    
+                        if (nodoPadre == null) {
+                            this.raiz = null;
+                        } else if (nodoPadre.hijoIzquierdo == nodoActual) {
+                            nodoPadre.hijoIzquierdo = null;
+                        } else {
+                            nodoPadre.hijoDerecho = null;
+                        }
+
+
+                } else if (nodoActual.hijoDerecho == null || nodoActual.hijoIzquierdo == null) {
+                    Nodo<C,V> hijo = null;
+                    if (nodoActual.hijoIzquierdo != null) {
+                        hijo = nodoActual.hijoIzquierdo;
+                    } else {
+                        hijo = nodoActual.hijoDerecho;
+                    }
+
+                    Nodo<C, V> nodoPadre = nodoActual.padre;
+
+                    if (nodoPadre == null) {
+                        this.raiz = hijo;
+                    } else if (nodoActual == nodoPadre.hijoIzquierdo) {
+                        nodoPadre.hijoIzquierdo = hijo;
+                    } else {
+                        nodoPadre.hijoDerecho = hijo;
+                    }
+
+                    hijo.padre = nodoPadre;
+
+                } else {
+                    Nodo<C,V> sucesor = obtenerSucesorInmediato(nodoActual);
+                    nodoActual.valor = sucesor.valor;
+                    nodoActual.clave = sucesor.clave;
+                    
+                    Nodo<C,V> hijoSucesor = sucesor.hijoDerecho;
+                    Nodo<C, V> padreSucesor = sucesor.padre;
+
+                    if (padreSucesor.hijoIzquierdo == sucesor) {
+                        padreSucesor.hijoIzquierdo = hijoSucesor;
+                    } else {
+                        padreSucesor.hijoDerecho = hijoSucesor;
+                    }
+                    
+                    if (hijoSucesor != null) {
+                        hijoSucesor.padre = padreSucesor;
+                    }
+                }
+
+                this.cantidadDatos--;
+                eliminado = true;
+
+            } else if (comparacion < 0) {
+                nodoActual = nodoActual.hijoIzquierdo;
+
+            } else {
+                nodoActual = nodoActual.hijoDerecho;
+            }
+          }
+        }
+        return valorEliminado;
     }
 
     /**
@@ -99,8 +246,27 @@ public class DiccionarioOrdenado<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+        V valorBuscado = null;
+
+        if (clave != null) {
+            Nodo<C, V> nodoActual = this.raiz;
+            boolean encontrado = false;
+
+            while (nodoActual != null && !encontrado) {
+                int comparacion = this.comparador.comparar(clave, nodoActual.clave);
+
+                if (comparacion == 0) {
+                    valorBuscado = nodoActual.valor;
+                    encontrado = true;
+                } else if (comparacion < 0) {
+                    nodoActual = nodoActual.hijoIzquierdo;
+                } else {
+                    nodoActual = nodoActual.hijoDerecho;
+                }
+            }
+        }
+        
+        return valorBuscado;
     }
 
     /**
@@ -109,8 +275,25 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> inorder() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> resultado = new Lista<>();
+        inorderAuxiliar(this.raiz, resultado); 
+        return resultado;
+    }
+
+    /**
+     * Busca los nodos hijos, despues la raiz y por ultimo sus nodos.
+     *
+     * @param nodo el nodo raíz del subárbol.
+     * @param resultado lista donde se guardan los valores.
+     */
+    private void inorderAuxiliar(Nodo<C, V> nodo, Lista<Tupla<C, V>> resultado) {
+        if (nodo == null) {
+            return;
+        }
+
+        inorderAuxiliar(nodo.hijoIzquierdo, resultado);
+        resultado.agregar(new Tupla<>(nodo.clave, nodo.valor));
+        inorderAuxiliar(nodo.hijoDerecho, resultado);
     }
 
     /**
@@ -119,18 +302,52 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> preorder() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> resultado = new Lista<>();
+        preorderAuxiliar(this.raiz, resultado); 
+        return resultado;
     }
 
     /**
+     * Busca la raíz del subárbol y luego sus hijos.
+     *
+     * @param nodo el nodo raíz del subárbol.
+     * @param resultado lista donde se guardan los valores.
+     */
+    private void preorderAuxiliar(Nodo<C, V> nodo, Lista<Tupla<C, V>> resultado) {
+        if (nodo == null) {
+            return;
+        }
+
+        resultado.agregar(new Tupla<>(nodo.clave, nodo.valor));
+        preorderAuxiliar(nodo.hijoIzquierdo, resultado);
+        preorderAuxiliar(nodo.hijoDerecho, resultado);
+    }
+    
+   /**
      * Devuelve el recorrido postorder del árbol.
      *
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> postorder() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> resultado = new Lista<>();
+        postorderAuxiliar(this.raiz, resultado); 
+        return resultado;
+    }
+
+    /**
+     * Busca los nodos hijos y por último la raíz.
+     *
+     * @param nodo el nodo raíz del subárbol.
+     * @param resultado lista donde se guardan los valores.
+     */
+    private void postorderAuxiliar(Nodo<C, V> nodo, Lista<Tupla<C, V>> resultado) {
+        if (nodo == null) {
+            return;
+        }
+
+        postorderAuxiliar(nodo.hijoIzquierdo, resultado);
+        postorderAuxiliar(nodo.hijoDerecho, resultado);
+        resultado.agregar(new Tupla<>(nodo.clave, nodo.valor));
     }
 
     /**
@@ -139,8 +356,28 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> ancho() {
-        // TODO: Completar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> resultado = new Lista<>();
+        Cola<Nodo<C, V>> cola = new Cola<>();
+
+        if (this.raiz != null) {
+            cola.agregar(this.raiz);
+        }
+
+        while (!cola.vacio()) {
+            Nodo<C, V> nodo = cola.siguiente();
+            cola.eliminar();
+
+            resultado.agregar(new Tupla<>(nodo.clave, nodo.valor));
+
+            if (nodo.hijoIzquierdo != null) {
+                cola.agregar(nodo.hijoIzquierdo);
+            }
+
+            if (nodo.hijoDerecho != null) {
+                cola.agregar(nodo.hijoDerecho);
+            }
+        }
+        return resultado;
     }
 
     /**
@@ -149,8 +386,7 @@ public class DiccionarioOrdenado<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -159,7 +395,6 @@ public class DiccionarioOrdenado<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return this.cantidadDatos == 0;
     }
 }
