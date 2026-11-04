@@ -44,11 +44,12 @@ public class Lista<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
+        Nodo<T> nodoNuevo;
         if (vacio()) {
             this.primero = new Nodo<>(dato);
             this.ultimo = this.primero;
         } else {
-            Nodo<T> nodoNuevo = new Nodo<>(dato, this.ultimo, null);
+            nodoNuevo = new Nodo<>(dato, this.ultimo, null);
             this.ultimo.siguiente = nodoNuevo;
             this.ultimo = nodoNuevo;
         }
