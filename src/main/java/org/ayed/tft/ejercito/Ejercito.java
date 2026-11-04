@@ -4,7 +4,6 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
-import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tft.tablero.EspacioOcupadoException;
 import org.ayed.tft.tablero.Tablero;
@@ -13,15 +12,8 @@ import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.OfertaVaciaException;
 import org.ayed.tft.tienda.Tienda;
 import org.ayed.tda.vector.VectorEstatico;
-import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.Estadistica;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
-import org.json.JSONObject;
-import org.json.JSONArray;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import org.ayed.tft.objeto.Combinador;
+import org.ayed.tft.objeto.Componente;
 
 /**
  * Ejército del jugador.
@@ -43,10 +35,6 @@ public class Ejercito {
     private VectorEstatico<Objeto> inventario;
     private static final int CANTIDAD_OBJETOS_MAX = 5;
     private static final int CANTIDAD_COPIAS_NECESARIAS = 3;
-    private static final int CAPACIDAD_BANCO = 9;
-    private static final int FILAS_TABLERO = 8;
-    private static final int COLUMNAS_TABLERO = 8;
-    private static final int ESPACIOS_JSON = 2;
     private static final int ORO_INICIO = 0;
     private static final int NIVEL_INICIO = 1;
     private static final int COSTO_REFRESCO = 2;
@@ -385,10 +373,14 @@ public class Ejercito {
             throw new IllegalArgumentException("El objeto no puede ser nulo");
         }
 
-        for (int i = 0; i < this.inventario.tamanio(); i++) {
+        int i = 0;
+        boolean agregado = false;
+        while (i < this.inventario.tamanio() && !agregado) {
             if (this.inventario.obtener(i) == null) {
                 this.inventario.asignar(i, objeto);
-                return;
+                agregado = true;
+            } else {
+                i++;
             }
         }
     }
@@ -424,7 +416,7 @@ public class Ejercito {
         }
         Objeto objeto = this.inventario.obtener(indiceObjeto);
         campeon.equipar(objeto);
-        this.inventario.limpiar(indiceObjeto);    
+        this.quitarDelInventario(indiceObjeto);       
     }
 
     /**
@@ -576,5 +568,58 @@ public class Ejercito {
         }
         return ManejoArchivos.cargar(ruta, catalogo, rng);
     }
-        
+
+    /**
+     * Combina dos componentes del inventario y agrega el resultado al mismo.
+     * @param indiceA    Posicion del primer componente.
+     * @param indiceB    Posicion del segundo componente.
+     * @param combinador Combinador con las recetas disponibles.
+     * @throws IllegalArgumentException si el combinador es nulo, los indices son iguales
+     *                                  o alguno de los objetos no es un componente.
+     * @throws PosicionInvalidaException si algun indice esta fuera de rango.
+     */
+    public void combinarObjetos(int indiceA, int indiceB, Combinador combinador) {
+        if (combinador == null) {
+            throw new IllegalArgumentException("El combinador no puede ser nulo");
+        }
+        if (indiceA == indiceB) {
+            throw new IllegalArgumentException("Hay que elegir dos objetos distintos");
+        }
+        Objeto a = obtenerObjeto(indiceA);
+        Objeto b = obtenerObjeto(indiceB);
+        if (!(a instanceof Componente) || !(b instanceof Componente)) {
+            throw new IllegalArgumentException("Solo se pueden combinar componentes");
+        }
+
+        Objeto resultado = combinador.combinar((Componente) a, (Componente) b);
+
+        quitarDelInventario(Math.max(indiceA, indiceB));
+        quitarDelInventario(Math.min(indiceA, indiceB));
+        agregarObjeto(resultado);
+    }
+
+    /**
+     * Metodo  que devuelve el tablero del jugador 
+     */
+    public Tablero obtenerTablero() {
+        return this.tablero;  
+    }
+
+    /**
+     * Metodo que devuelve la tienda del jugador
+     */
+    public Tienda obtenerTienda() {
+        return this.tienda;
+    }
+
+    /**
+     * Metodo para quitar un objeto del Inventario
+     */
+    private void quitarDelInventario(int indice) {
+        int cantidad = obtenerCantidadObjetos();
+        for (int i = indice; i < cantidad - 1; i++) {
+            this.inventario.asignar(i, this.inventario.obtener(i + 1));
+        }
+        this.inventario.limpiar(cantidad - 1);
+    }
 }

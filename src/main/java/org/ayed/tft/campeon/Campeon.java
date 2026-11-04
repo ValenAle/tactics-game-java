@@ -26,6 +26,9 @@ public class Campeon {
     private static final int MAX_ESTRELLAS = 3;
     private static final int ESTRELLA_INICIO = 1;
     private static final int MANA_INICIO = 0;
+    private static final int MIN_VARIACION_DANIO = -20;
+    private static final int MAX_VARIACION_DANIO = 20;
+    private static final int DANIO_AUMENTO_MANA = 10;
 
     /**
      * Constructor de Campeon.
@@ -191,11 +194,15 @@ public class Campeon {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Objeto desequipar(int indice) {
-        if (indice < 0 || indice >= obtenerCantidadObjetos()){
+        if (indice < 0 || indice >= obtenerCantidadObjetos()) {
             throw new PosicionInvalidaException("La posicion esta fuera del rango");
         }
+        int cantidad = this.obtenerCantidadObjetos();
         Objeto objetoDesequipado = obtenerObjeto(indice);
-        objetos.limpiar(indice);
+        for (int i = indice; i < cantidad - 1; i++) {
+            objetos.asignar(i, objetos.obtener(i + 1));
+        }
+        objetos.limpiar(cantidad - 1);
         return objetoDesequipado;
     }
 
@@ -244,8 +251,7 @@ public class Campeon {
      * @return la vida actual, nunca menor a cero.
      */
     public int obtenerVidaActual() {
-        // TODO: Completar.
-        return 0;
+        return vidaActual;
     }
 
     /**
@@ -267,8 +273,7 @@ public class Campeon {
      * @return true si le queda vida, false si fue derrotado.
      */
     public boolean estaVivo() {
-        // TODO: Completar
-        return true;
+        return vidaActual > 0;
     }
 
     /**
@@ -277,7 +282,6 @@ public class Campeon {
      * @return el maná actual.
      */
     public int obtenerMana() {
-        // TODO: Completar.
         return mana;
     }
 
@@ -297,9 +301,55 @@ public class Campeon {
      * @throws IllegalStateException    si el campeón atacante fue derrotado.
      */
     public void atacar(Campeon objetivo, RNG rng) {
-        // TODO: Completar.
+        if (objetivo == null || rng == null){
+            throw new IllegalArgumentException("El objetivo o la fuente de aleatoriedad no pueden ser nulos");
+        }
+        if (!objetivo.estaVivo()){
+            throw new IllegalStateException("El objetivo debe estar vivo para ser atacado");
+        }
+        if (!this.estaVivo()){
+            throw new IllegalStateException("El campeón atacante debe estar vivo para atacar");
+        }
+
+        this.mana += this.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE);
+        int manaMaximo = this.obtenerEstadistica(Estadistica.MANA_MAXIMO);
+        if (this.mana >= manaMaximo) {
+            this.mana = manaMaximo;
+        }
+
+        int danio = this.obtenerEstadistica(Estadistica.DANIO);
+        int variacion = rng.entero(MIN_VARIACION_DANIO, MAX_VARIACION_DANIO);
+        int danioFinal = danio + (danio * variacion / 100);
+        objetivo.recibirDanio(danioFinal);
     }
 
+    /**
+     * Lanza la habilidad especial del campeón contra otro campeón.
+     *
+     * @param objetivo Campeón objetivo de la habilidad.
+     * @param rng      Fuente de aleatoriedad.
+     * 
+     * @throws IllegalArgumentException si el objetivo o la fuente de aleatoriedad son nulos.
+     * @throws IllegalStateException si el campeón atacante o el objetivo no están vivos.
+     */
+    public void lanzarHabilidad(Campeon objetivo, RNG rng) {
+        if (objetivo == null || rng == null) {
+            throw new IllegalArgumentException("El objetivo o la fuente de aleatoriedad no pueden ser nulos");
+        }
+        if (!this.estaVivo()){
+            throw new IllegalStateException("El campeón atacante debe estar vivo para lanzar habilidad");
+        }
+        if (!objetivo.estaVivo()){
+            throw new IllegalStateException("El objetivo debe estar vivo para lanzar habilidad");
+        }
+        
+        int danio = this.obtenerEstadistica(Estadistica.DANIO);
+        int variacion = rng.entero(MIN_VARIACION_DANIO, MAX_VARIACION_DANIO);
+        int danioFinal = danio + (danio * variacion / 100);
+        objetivo.recibirDanio(danioFinal);
+        this.mana = MANA_INICIO;
+    }
+    
     /**
      * Compara este campeón con otro objeto.
      * <p>
@@ -332,7 +382,7 @@ public class Campeon {
      */
     @Override
     public int hashCode() {
-        //TODO: Completar.
-        return 0;
+        int hash = nombre.hashCode();
+        return 31 * hash + this.estrella;
     }
 }

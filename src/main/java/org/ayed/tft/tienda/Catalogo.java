@@ -35,13 +35,22 @@ public class Catalogo {
         if (campeon == null) {
             throw new IllegalArgumentException("El campeon no puede ser nulo");
         }
-        for (int i = 0; i < this.campeones.tamanio(); i++) {
+
+        int i = 0;
+        boolean actualizado = false;
+
+        while (i < this.campeones.tamanio() && !actualizado) {
             if (this.campeones.obtener(i).obtenerNombre().equals(campeon.obtenerNombre())) {
                 this.campeones.cambiar(i, campeon);
-                return;
+                actualizado = true;
+            } else {
+                i++;
             } 
         }
-        this.campeones.agregar(campeon);
+
+        if (!actualizado) {
+            this.campeones.agregar(campeon);
+        }
     }
 
     /**
@@ -57,12 +66,24 @@ public class Catalogo {
         if (nombre == null) {
             throw new IllegalArgumentException("El nombre no puede ser nulo");
         }
-        for (int i = 0; i < this.campeones.tamanio(); i++) {
+
+        int i = 0;
+        boolean encontrado = false;
+        Campeon campeonBuscado = null;
+
+        while (i < this.campeones.tamanio() && !encontrado) {
             if (this.campeones.obtener(i).obtenerNombre().equals(nombre)) {
-                return this.campeones.obtener(i);
+                campeonBuscado = this.campeones.obtener(i);
+                encontrado = true;
+            } else {
+                i++;
             }
         }
-        throw new CampeonNoEncontradoException("No se encontro un campeon con ese nombre");
+
+        if (!encontrado) {
+            throw new CampeonNoEncontradoException("No se encontro un campeon con ese nombre");
+        }
+        return campeonBuscado;
     }
 
     /**
@@ -110,15 +131,31 @@ public class Catalogo {
         if (rareza == null) {
             throw new IllegalArgumentException("La rareza no puede ser nula");
         }
+
+        Campeon campeonBuscado = null;
         int contadorRareza = 0;
-        for (int i = 0; i < this.campeones.tamanio(); i++) {
-            if (this.campeones.obtener(i).obtenerRareza() == rareza) {
+        int i = 0;
+        boolean encontrado = false;
+        Campeon actual;
+
+        while (i < this.campeones.tamanio() && !encontrado) {
+            actual = this.campeones.obtener(i);
+            if (actual.obtenerRareza() == rareza) {
                 if (contadorRareza == indice) {
-                    return this.campeones.obtener(i);
+                    campeonBuscado = actual;
+                    encontrado = true;
+                } else {
+                    contadorRareza++;
                 }
-                contadorRareza++;
+            }
+            if (!encontrado) {
+                i++;
             }
         }
-        throw new PosicionInvalidaException("La posicion esta fuera de rango");
+
+        if (!encontrado) {
+            throw new PosicionInvalidaException("La posicion esta fuera de rango");
+        }
+        return campeonBuscado;
     }
 }

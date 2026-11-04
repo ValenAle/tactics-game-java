@@ -47,14 +47,21 @@ public class Banco {
         }
 
         int contadorPosicion = 0;
-        for (int i = 0; i < campeones.tamanio(); i++) {
-            if (campeones.obtener(i) == null) {
-                campeones.asignar(i, campeon);
-                return contadorPosicion;
+        boolean colocado = false;
+        while (contadorPosicion < campeones.tamanio() && !colocado) {
+            if (campeones.obtener(contadorPosicion) == null) {
+                campeones.asignar(contadorPosicion, campeon);
+                colocado = true;
+            } else {
+                contadorPosicion++;
             }
-            contadorPosicion++;
         }
-        throw new BancoLlenoException("No hay ninguna posicion libre");
+
+        if (!colocado) {
+            throw new BancoLlenoException("No hay ninguna posicion libre");
+        }
+
+        return contadorPosicion;
     }
 
     /**

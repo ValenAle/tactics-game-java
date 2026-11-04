@@ -17,7 +17,11 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si el comparador es nulo.
      */
     public ColaPrioridad(Comparador<T> comparador) {
-        // TODO: Completar.
+        if (comparador == null) {
+            throw new ExcepcionColaPrioridad("El comparador no puede ser nulo.");
+        }
+        this.comparador = comparador;
+        this.datos = new VectorDinamico<>();
     }
 
     /**
@@ -28,7 +32,11 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola es nula.
      */
     public ColaPrioridad(ColaPrioridad<T> colaPrioridad) {
-        // TODO: Completar.
+        if (colaPrioridad == null) {
+            throw new ExcepcionColaPrioridad("La cola no puede ser nula.");
+        }
+        this.comparador = colaPrioridad.comparador;
+        this.datos = new VectorDinamico<>(colaPrioridad.datos);
     }
 
     /**
@@ -38,7 +46,22 @@ public class ColaPrioridad<T> {
      * Inicia en el último dato del vector.
      */
     private void heapificarHaciaArriba() {
-        // TODO: Completar.
+        int posicionActual = tamanio() - 1;
+        boolean enOrden = false;
+
+        while (posicionActual > 0 && !enOrden) { 
+            int nodoPadre = (posicionActual - 1) / 2;
+            int comparacion = this.comparador.comparar(this.datos.obtener(posicionActual), this.datos.obtener(nodoPadre));
+            if (comparacion > 0) {
+                T intercambioPosicionActual = this.datos.obtener(posicionActual);
+                T intercambioNodoPadre = this.datos.obtener(nodoPadre);
+                this.datos.cambiar(posicionActual, intercambioNodoPadre);
+                this.datos.cambiar(nodoPadre, intercambioPosicionActual);
+                posicionActual = nodoPadre;
+            } else {
+                enOrden = true;
+            }
+        }
     }
 
     /**
@@ -48,7 +71,37 @@ public class ColaPrioridad<T> {
      * invariante. Inicia en el primer dato del vector.
      */
     private void heapificarHaciaAbajo() {
-        // TODO: Completar.
+        int posicionActual = 0;
+        boolean enOrden = false;
+
+        while (!enOrden) {
+            int nodoHijoIzquierdo = (2 * posicionActual) + 1;
+            int nodoHijoDerecho = (2 * posicionActual) + 2;
+            
+            if (nodoHijoIzquierdo >= tamanio()) {
+                enOrden = true;
+            } else {
+                int hijoMayor = nodoHijoIzquierdo;
+                
+                if (nodoHijoDerecho < tamanio()) {
+                    int comparacionHijos = this.comparador.comparar(this.datos.obtener(nodoHijoDerecho), this.datos.obtener(nodoHijoIzquierdo));
+                    if (comparacionHijos > 0) {
+                        hijoMayor = nodoHijoDerecho;
+                    }
+                }
+                
+                int comparacionConActual = this.comparador.comparar(this.datos.obtener(hijoMayor), this.datos.obtener(posicionActual));
+                
+                if (comparacionConActual > 0) {
+                    T temporal = this.datos.obtener(posicionActual);
+                    this.datos.cambiar(posicionActual, this.datos.obtener(hijoMayor));
+                    this.datos.cambiar(hijoMayor, temporal);
+                    posicionActual = hijoMayor;
+                } else {
+                    enOrden = true;
+                }
+            }
+        }
     }
 
     /**
@@ -58,7 +111,8 @@ public class ColaPrioridad<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+        this.datos.agregar(dato);
+        heapificarHaciaArriba();
     }
 
     /**
@@ -69,8 +123,18 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionColaPrioridad("La cola no puede estar vacía.");
+        }
+        
+        T datoEliminado = this.datos.obtener(0);
+        T temporal = this.datos.obtener(tamanio() - 1);
+        this.datos.cambiar(0, temporal);
+        this.datos.eliminar();
+        if (!vacio()){
+            heapificarHaciaAbajo();
+        }
+        return datoEliminado;
     }
 
     /**
@@ -80,8 +144,10 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+        if(vacio()) {
+            throw new ExcepcionColaPrioridad("La cola no puede estar vacía.");
+        }
+        return this.datos.obtener(0);
     }
 
     /**
@@ -90,8 +156,7 @@ public class ColaPrioridad<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.datos.tamanio();
     }
 
     /**
@@ -100,7 +165,6 @@ public class ColaPrioridad<T> {
      * @return true si la cola está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return this.datos.vacio();
     }
 }

@@ -1,0 +1,84 @@
+{
+    "campeones": [
+        {
+            "nombre": "Garen",
+            "rareza": "COMUN",
+            "vida": 650,
+            "danio": 50,
+            "rango": 1,
+            "cadencia": 3,
+            "manaMaximo": 60,
+            "manaPorAtaque": 10
+        },
+        {
+            "nombre": "Annie",
+            "rareza": "COMUN",
+            "vida": 500,
+            "danio": 55,
+            "rango": 2,
+            "cadencia": 3,
+            "manaMaximo": 70,
+            "manaPorAtaque": 10
+        },
+        {
+            "nombre": "Darius",
+            "rareza": "POCO_COMUN",
+            "vida": 700,
+            "danio": 70,
+            "rango": 1,
+            "cadencia": 4,
+            "manaMaximo": 80,
+            "manaPorAtaque": 10
+        },
+        {
+            "nombre": "Lux",
+            "rareza": "POCO_COMUN",
+            "vida": 520,
+            "danio": 60,
+            "rango": 3,
+            "cadencia": 3,
+            "manaMaximo": 70,
+            "manaPorAtaque": 15
+        },
+        {
+            "nombre": "Ashe",
+            "rareza": "RARA",
+            "vida": 550,
+            "danio": 65,
+            "rango": 3,
+            "cadencia": 2,
+            "manaMaximo": 80,
+            "manaPorAtaque": 10
+        },
+        {
+            "nombre": "Ahri",
+            "rareza": "RARA",
+            "vida": 600,
+            "danio": 60,
+            "rango": 2,
+            "cadencia": 3,
+            "manaMaximo": 90,
+            "manaPorAtaque": 15
+        },
+        {
+            "nombre": "Jinx",
+            "rareza": "EPICA",
+            "vida": 600,
+            "danio": 90,
+            "rango": 3,
+            "cadencia": 2,
+            "manaMaximo": 100,
+            "manaPorAtaque": 10
+        },
+        {
+            "nombre": "Yasuo",
+            "rareza": "LEGENDARIA",
+            "vida": 900,
+            "danio": 100,
+            "rango": 1,
+            "cadencia": 4,
+            "manaMaximo": 100,
+            "manaPorAtaque": 20
+        }
+    ]
+}

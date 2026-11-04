@@ -1,22 +1,25 @@
 package org.ayed.tft.ejercito;
 
-import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.PosicionInvalidaException;
-import org.ayed.tft.Estadistica;
-import org.ayed.tft.campeon.Campeon;
-import org.ayed.tft.objeto.Componente;
-import org.ayed.tft.objeto.Objeto;
-import org.ayed.tft.rng.RNG;
-import org.ayed.tft.tablero.Tablero;
-import org.ayed.tft.tienda.Catalogo;
-import org.ayed.tft.tienda.Tienda;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import org.json.JSONObject;
-import org.json.JSONArray;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+
+import org.ayed.tda.vector.VectorDinamico;
+import org.ayed.tft.Estadistica;
+import org.ayed.tft.PosicionInvalidaException;
+import org.ayed.tft.campeon.Campeon;
+import org.ayed.tft.objeto.Componente;
+import org.ayed.tft.objeto.Objeto;
+import org.ayed.tft.objeto.ObjetoCombinado;
+import org.ayed.tft.rng.RNG;
+import org.ayed.tft.tablero.Tablero;
+import org.ayed.tft.tienda.CampeonNoEncontradoException;
+import org.ayed.tft.tienda.Catalogo;
+import org.ayed.tft.tienda.Tienda;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Gestor de persistencia y recuperación de partidas en formato JSON.
@@ -28,7 +31,6 @@ import java.nio.file.Paths;
  */
 public class ManejoArchivos {
     private static final int CANTIDAD_OBJETOS_MAX = 5;
-    private static final int CANTIDAD_COPIAS_NECESARIAS = 3;
     private static final int CAPACIDAD_BANCO = 9;
     private static final int FILAS_TABLERO = 8;
     private static final int COLUMNAS_TABLERO = 8;
@@ -42,14 +44,22 @@ public class ManejoArchivos {
      */
     private static JSONObject armarJSONObjeto(Objeto objeto) {
         JSONObject jsonObjeto = null;
+        ObjetoCombinado combinado;
+        Estadistica[] estadisticas;
         if (objeto != null) {
             jsonObjeto = new JSONObject();
             jsonObjeto.put("nombre", objeto.obtenerNombre());
-            Estadistica[] estadisticas = Estadistica.values();
-            for (int i = 0; i < estadisticas.length; i++) {
-                if (objeto.obtenerBonificacion(estadisticas[i]) > 0) {
-                    jsonObjeto.put("estadistica", estadisticas[i].toString());
-                    jsonObjeto.put("bonificacion", objeto.obtenerBonificacion(estadisticas[i]));
+            if (objeto instanceof ObjetoCombinado) {
+                combinado = (ObjetoCombinado) objeto;
+                jsonObjeto.put("primero", armarJSONObjeto(combinado.obtenerPrimero()));
+                jsonObjeto.put("segundo", armarJSONObjeto(combinado.obtenerSegundo()));
+            } else {
+                estadisticas = Estadistica.values();
+                for (int i = 0; i < estadisticas.length; i++) {
+                    if (objeto.obtenerBonificacion(estadisticas[i]) != 0) {
+                        jsonObjeto.put("estadistica", estadisticas[i].toString());
+                        jsonObjeto.put("bonificacion", objeto.obtenerBonificacion(estadisticas[i]));
+                    }
                 }
             }
         }
@@ -180,10 +190,6 @@ public class ManejoArchivos {
      * @throws RuntimeException         si ocurre un error de entrada/salida al escribir el archivo.
      */
     public static void guardar(String ruta, Ejercito ejercito, Tienda tienda) {
-        if (ruta == null || ruta.isEmpty()) {
-            throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
-        }
-
         try (BufferedWriter guardarArchivo = new BufferedWriter(new FileWriter(ruta))) {
             JSONObject json = new JSONObject();
             json.put("oro", ejercito.obtenerOro());
@@ -206,9 +212,21 @@ public class ManejoArchivos {
      */
     private static Objeto reconstruirObjeto(JSONObject jsonObjeto) {
         String nombre = jsonObjeto.getString("nombre");
-        String estadistica = jsonObjeto.getString("estadistica");
-        int bonificacion = jsonObjeto.getInt("bonificacion");
-        return new Componente(nombre, Estadistica.valueOf(estadistica), bonificacion);
+        Objeto objeto;
+        Componente primero;
+        Componente segundo;
+        String estadistica;
+        int bonificacion;
+        if (jsonObjeto.has("primero")) {
+            primero = (Componente) reconstruirObjeto(jsonObjeto.getJSONObject("primero"));
+            segundo = (Componente) reconstruirObjeto(jsonObjeto.getJSONObject("segundo"));
+            objeto = new ObjetoCombinado(nombre, primero, segundo);
+        } else {
+            estadistica = jsonObjeto.getString("estadistica");
+            bonificacion = jsonObjeto.getInt("bonificacion");
+            objeto = new Componente(nombre, Estadistica.valueOf(estadistica), bonificacion);
+        }
+        return objeto;
     }
 
     /**
@@ -327,16 +345,6 @@ public class ManejoArchivos {
      * @throws CampeonNoEncontradoException si el archivo menciona un campeón que no está en el catálogo.
      */
     public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
-        if (ruta == null || ruta.isEmpty()) {
-            throw new IllegalArgumentException("La ruta no puede ser nula ni vacia");
-        }
-        if (catalogo == null) {
-            throw new IllegalArgumentException("El catalogo no puede ser nulo");
-        }
-        if (rng == null) {
-            throw new IllegalArgumentException("La fuente de aleatoriedad no puede ser nula");
-        }
-
         try {
             String contenido = Files.readString(Paths.get(ruta));
             JSONObject json = new JSONObject(contenido);
