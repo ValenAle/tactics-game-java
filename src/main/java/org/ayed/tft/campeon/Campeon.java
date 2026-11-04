@@ -260,7 +260,7 @@ public class Campeon {
      * <p>
      * La vida nunca queda por debajo de cero.
      *
-     * @param danio Daño a descontar.
+     *  @param danio Daño a descontar.
      *              No puede ser negativo.
      * @throws IllegalArgumentException si el daño es negativo.
      */
