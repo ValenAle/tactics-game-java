@@ -30,8 +30,7 @@ public class Configuracion {
      * @param ruta Ruta del archivo. No puede ser nula.
      * @return los campeones definidos en el archivo.
      * @throws IOException              si no se puede leer el archivo.
-     * @throws IllegalArgumentException si el JSON o algún campeón es inválido;
-     *                                  el mensaje indica la posición.
+     * @throws IllegalArgumentException si el JSON o algún campeón es inválido el mensaje indica la posición.
      */
     public static Lista<Campeon> cargarCampeones(String ruta) throws IOException {
         Lista<Campeon> campeones = new Lista<Campeon>();
@@ -40,17 +39,10 @@ public class Configuracion {
         for (int i = 0; i < arreglo.length(); i++) {
             try {
                 JSONObject c = arreglo.getJSONObject(i);
-                Estadisticas base = new Estadisticas(
-                        c.getInt("vida"), c.getInt("danio"), c.getInt("rango"),
-                        c.getInt("cadencia"), c.getInt("manaMaximo"),
-                        c.getInt("manaPorAtaque"));
-                campeones.agregar(new Campeon(
-                        c.getString("nombre"),
-                        Rareza.valueOf(c.getString("rareza").toUpperCase()),
-                        base));
+                Estadisticas base = new Estadisticas(c.getInt("vida"), c.getInt("danio"), c.getInt("rango"), c.getInt("cadencia"), c.getInt("manaMaximo"), c.getInt("manaPorAtaque"));
+                campeones.agregar(new Campeon(c.getString("nombre"), Rareza.valueOf(c.getString("rareza").toUpperCase()), base));
             } catch (JSONException | IllegalArgumentException e) {
-                throw new IllegalArgumentException(
-                        "Campeón #" + (i + 1) + " inválido: " + e.getMessage());
+                throw new IllegalArgumentException("Campeón #" + (i + 1) + " inválido: " + e.getMessage());
             }
         }
         return campeones;
@@ -71,13 +63,9 @@ public class Configuracion {
         for (int i = 0; i < arreglo.length(); i++) {
             try {
                 JSONObject c = arreglo.getJSONObject(i);
-                componentes.agregar(new Componente(
-                        c.getString("nombre"),
-                        Estadistica.valueOf(c.getString("estadistica").toUpperCase()),
-                        c.getInt("bonificacion")));
+                componentes.agregar(new Componente(c.getString("nombre"), Estadistica.valueOf(c.getString("estadistica").toUpperCase()), c.getInt("bonificacion")));
             } catch (JSONException | IllegalArgumentException e) {
-                throw new IllegalArgumentException(
-                        "Componente #" + (i + 1) + " inválido: " + e.getMessage());
+                throw new IllegalArgumentException("Componente #" + (i + 1) + " inválido: " + e.getMessage());
             }
         }
         return componentes;
@@ -101,13 +89,9 @@ public class Configuracion {
         for (int i = 0; i < arreglo.length(); i++) {
             try {
                 JSONObject c = arreglo.getJSONObject(i);
-                combinador.agregar(
-                        buscarComponente(componentes, c.getString("primero")),
-                        buscarComponente(componentes, c.getString("segundo")),
-                        c.getString("resultado"));
+                combinador.agregar(buscarComponente(componentes, c.getString("primero")), buscarComponente(componentes, c.getString("segundo")), c.getString("resultado"));
             } catch (JSONException | IllegalArgumentException e) {
-                throw new IllegalArgumentException(
-                        "Combinación #" + (i + 1) + " inválida: " + e.getMessage());
+                throw new IllegalArgumentException("Combinación #" + (i + 1) + " inválida: " + e.getMessage());
             }
         }
         return combinador;
@@ -121,8 +105,7 @@ public class Configuracion {
         try {
             return new JSONObject(contenido).getJSONArray(clave);
         } catch (JSONException e) {
-            throw new IllegalArgumentException(
-                    "JSON inválido en '" + ruta + "': " + e.getMessage());
+            throw new IllegalArgumentException("JSON inválido en '" + ruta + "': " + e.getMessage());
         }
     }
 

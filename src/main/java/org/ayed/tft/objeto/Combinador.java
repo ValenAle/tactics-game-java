@@ -64,7 +64,7 @@ public class Combinador {
 
         if (nombre1.compareTo(nombre2) <= 0){
             return nombre1 + SEPARADOR + nombre2;
-        }else{
+        } else {
             return nombre2 + SEPARADOR + nombre1;
         }
     }

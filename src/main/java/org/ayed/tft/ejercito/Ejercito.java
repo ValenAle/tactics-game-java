@@ -570,31 +570,6 @@ public class Ejercito {
     }
 
     /**
-     * Metodo  que devuelve el tablero del jugador 
-     */
-    public Tablero obtenerTablero() {
-        return this.tablero;  
-    }
-
-    /**
-     * Metodo que devuelve la tienda del jugador
-     */
-    public Tienda obtenerTienda() {
-        return this.tienda;
-    }
-
-    /**
-     * Metodo para quitar un objeto del Inventario
-     */
-    private void quitarDelInventario(int indice) {
-        int cantidad = obtenerCantidadObjetos();
-        for (int i = indice; i < cantidad - 1; i++) {
-            this.inventario.asignar(i, this.inventario.obtener(i + 1));
-        }
-        this.inventario.limpiar(cantidad - 1);
-    }
-
-    /**
      * Combina dos componentes del inventario y agrega el resultado al mismo.
      * @param indiceA    Posicion del primer componente.
      * @param indiceB    Posicion del segundo componente.
@@ -621,5 +596,30 @@ public class Ejercito {
         quitarDelInventario(Math.max(indiceA, indiceB));
         quitarDelInventario(Math.min(indiceA, indiceB));
         agregarObjeto(resultado);
+    }
+
+    /**
+     * Metodo  que devuelve el tablero del jugador 
+     */
+    public Tablero obtenerTablero() {
+        return this.tablero;  
+    }
+
+    /**
+     * Metodo que devuelve la tienda del jugador
+     */
+    public Tienda obtenerTienda() {
+        return this.tienda;
+    }
+
+    /**
+     * Metodo para quitar un objeto del Inventario
+     */
+    private void quitarDelInventario(int indice) {
+        int cantidad = obtenerCantidadObjetos();
+        for (int i = indice; i < cantidad - 1; i++) {
+            this.inventario.asignar(i, this.inventario.obtener(i + 1));
+        }
+        this.inventario.limpiar(cantidad - 1);
     }
 }

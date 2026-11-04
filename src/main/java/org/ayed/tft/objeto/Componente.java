@@ -60,10 +60,11 @@ public class Componente implements Objeto {
     @Override
     public boolean equals(Object otro) {
         boolean resultado = false;
+        Componente otroComponente;
         if (this == otro) {
             resultado = true;
         } else if (otro != null && otro instanceof Componente) {
-            Componente otroComponente = (Componente) otro;
+            otroComponente = (Componente) otro;
             resultado = this.estadistica == otroComponente.estadistica && this.bonificacion == otroComponente.bonificacion && this.nombre.equals(otroComponente.nombre);
         }
         return resultado;
@@ -78,7 +79,8 @@ public class Componente implements Objeto {
      */
     @Override
     public int hashCode() {
-        //Todo: Completar.
-        return 0;
+        int hash = nombre.hashCode();
+        hash = 31 * hash + this.estadistica.hashCode();
+        return 31 * hash + this.bonificacion;
     }
 }

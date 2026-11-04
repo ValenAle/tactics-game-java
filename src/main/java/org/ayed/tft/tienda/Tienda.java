@@ -54,14 +54,18 @@ public class Tienda {
         this.reserva = new VectorEstatico<VectorEstatico<Integer>>(CANTIDAD_RAREZAS);
 
         Rareza[] rarezas = Rareza.values();
+        Rareza rareza;
+        int cantidadRareza;
+        int copiasIniciales;
+        VectorEstatico<Integer> cantidades;
 
         for (int i = 0; i < rarezas.length; i++) {
-            Rareza rareza = rarezas[i];
-            int cantidadRareza = catalogo.obtenerCantidad(rareza);
-            VectorEstatico<Integer> cantidades = new VectorEstatico<Integer>(cantidadRareza);
+            rareza = rarezas[i];
+            cantidadRareza = catalogo.obtenerCantidad(rareza);
+            cantidades = new VectorEstatico<Integer>(cantidadRareza);
 
             for (int j = 0; j < cantidadRareza; j++) {
-                int copiasIniciales = rareza.obtenerCopiasIniciales();
+                copiasIniciales = rareza.obtenerCopiasIniciales();
                 cantidades.asignar(j, copiasIniciales);
             }
 
@@ -164,11 +168,19 @@ public class Tienda {
      */
     public void refrescar() {
         Rareza[] rarezas = Rareza.values();
+        VectorDinamico<Rareza> candidatasRareza;
+        Rareza rareza;
+        int indiceAleatorioRareza;
+        Rareza rarezaAleatoria;
+        VectorDinamico<Campeon> candidatasCampeones;
+        int indiceAleatorioCampeon;
+        Campeon campeonAleatorio;
+
         for (int k = 0; k < this.ofertas.tamanio(); k++) {
-            VectorDinamico<Rareza> candidatasRareza = new VectorDinamico<Rareza>();
+            candidatasRareza = new VectorDinamico<Rareza>();
             
             for (int i = 0; i < rarezas.length; i++) {
-                Rareza rareza = rarezas[i];
+                rareza = rarezas[i];
                 if (hayCopiasDisponiblesRareza(rareza)) {
                     candidatasRareza.agregar(rareza);
                 }
@@ -176,17 +188,16 @@ public class Tienda {
             if (candidatasRareza.tamanio() == 0) {
                 this.ofertas.asignar(k, null);
             } else {
-                int indiceAleatorioRareza = rng.entero(0, candidatasRareza.tamanio());
-                Rareza rarezaAleatoria = candidatasRareza.obtener(indiceAleatorioRareza);
-                VectorDinamico<Campeon> candidatasCampeones = new VectorDinamico<Campeon>();
+                indiceAleatorioRareza = rng.entero(0, candidatasRareza.tamanio());
+                rarezaAleatoria = candidatasRareza.obtener(indiceAleatorioRareza);
+                candidatasCampeones = new VectorDinamico<Campeon>();
                 for (int i = 0; i < catalogo.obtenerCantidad(rarezaAleatoria); i++) {
-                    
                     if (hayCopiasDisponiblesCampeones(rarezaAleatoria, i)) {
                         candidatasCampeones.agregar(catalogo.obtener(rarezaAleatoria, i));
                     }
                 }
-                int indiceAleatorioCampeon = rng.entero(0, candidatasCampeones.tamanio());
-                Campeon campeonAleatorio = candidatasCampeones.obtener(indiceAleatorioCampeon);
+                indiceAleatorioCampeon = rng.entero(0, candidatasCampeones.tamanio());
+                campeonAleatorio = candidatasCampeones.obtener(indiceAleatorioCampeon);
                 this.ofertas.asignar(k, new Campeon(campeonAleatorio));
             }
         }

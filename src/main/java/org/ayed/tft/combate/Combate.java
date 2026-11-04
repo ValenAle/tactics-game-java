@@ -113,30 +113,6 @@ public class Combate {
     }
 
     /**
-     * Ejecuta el combate hasta que termine o se alcance el maximo de ciclos.
-     * 
-     * @return Resultado del combate.
-     */
-    public Resultado loopCombate(int tiempoPausa){
-        if (tiempoPausa < 0) {
-            throw new IllegalArgumentException("El tiempo de pausa no puede ser negativo.");
-        }
-
-        while (obtenerResultado() == Resultado.EN_CURSO){
-            avanzar();
-
-            if (tiempoPausa > 0){
-                try {
-                    Thread.sleep(tiempoPausa);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }
-        return obtenerResultado();
-    }
-
-    /**
      * Ejecuta la accion de un campeon vivo.
      * Si el campeon no esta vivo, no hace nada.
      * 
@@ -145,6 +121,7 @@ public class Combate {
     private void ejecutarTurno(EquiposCombate turno) {
         Campeon campeonActual = turno.obtenerCampeon();
         Campeon objetivo;
+        int proximoCiclo;
 
         if (campeonActual.estaVivo()) {
             objetivo = elegirObjetivo(turno.obtenerEquipo());
@@ -159,7 +136,7 @@ public class Combate {
                 registrarAtaque(turno.obtenerEquipo(), campeonActual, "lanza habilidad a" ,objetivo);
             }
 
-            int proximoCiclo = this.ciclosActuales + campeonActual.obtenerEstadistica(Estadistica.CADENCIA);
+            proximoCiclo = this.ciclosActuales + campeonActual.obtenerEstadistica(Estadistica.CADENCIA);
             this.colaPrioridad.agregar(new EquiposCombate(campeonActual, turno.obtenerEquipo(), proximoCiclo));
         }
     }
@@ -268,10 +245,16 @@ public class Combate {
         return new Lista<String>(this.eventos);
     }
 
+    /**
+     * Obtiene el tablero.
+     */
     public Tablero obtenerTablero() {
         return this.tablero;
     }
 
+    /**
+     * Obtiene los ciclos actuales.
+     */
     public int obtenerCiclosActuales() {
         return this.ciclosActuales;
     }

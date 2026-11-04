@@ -136,9 +136,10 @@ public class Catalogo {
         int contadorRareza = 0;
         int i = 0;
         boolean encontrado = false;
+        Campeon actual;
 
         while (i < this.campeones.tamanio() && !encontrado) {
-            Campeon actual = this.campeones.obtener(i);
+            actual = this.campeones.obtener(i);
             if (actual.obtenerRareza() == rareza) {
                 if (contadorRareza == indice) {
                     campeonBuscado = actual;
@@ -155,8 +156,6 @@ public class Catalogo {
         if (!encontrado) {
             throw new PosicionInvalidaException("La posicion esta fuera de rango");
         }
-
-        
         return campeonBuscado;
     }
 }
