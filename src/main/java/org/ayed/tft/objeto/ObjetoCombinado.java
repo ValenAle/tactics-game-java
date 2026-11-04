@@ -44,4 +44,12 @@ public class ObjetoCombinado implements Objeto {
     public int obtenerBonificacion(Estadistica estadistica) {
         return this.primero.obtenerBonificacion(estadistica) + this.segundo.obtenerBonificacion(estadistica);
     }
+
+    public Componente obtenerPrimero() {
+        return this.primero;
+    }
+
+    public Componente obtenerSegundo() {
+        return this.segundo;
+    }
 }
