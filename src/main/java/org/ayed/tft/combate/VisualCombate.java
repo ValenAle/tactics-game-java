@@ -13,7 +13,6 @@ import org.ayed.tft.tablero.Tablero;
  */
 public class VisualCombate {
 
-    private static final int LONGITUD_BARRA_VIDA = 10;
     private static final int LARGO_ABREVIATURA = 3;
 
     /**
@@ -132,7 +131,6 @@ public class VisualCombate {
         int j;
         Campeon campeon;
         String abrev;
-        String barra;
         int vidaActual;
         int vidaMaxima;
 
@@ -146,9 +144,8 @@ public class VisualCombate {
                     if (campeon.estaVivo()) {
                         vidaActual = campeon.obtenerVidaActual();
                         vidaMaxima = campeon.obtenerEstadistica(Estadistica.VIDA);
-                        barra = armarBarraVida(vidaActual, vidaMaxima);
 
-                        System.out.printf("  %s %-12s (%d,%d) %s %d/%d%n", abrev, campeon.obtenerNombre(), i, j, barra, vidaActual, vidaMaxima);
+                        System.out.printf("  %s %-12s (%d,%d) %s %d/%d%n", abrev, campeon.obtenerNombre(), i, j, vidaActual, vidaMaxima);
                     } else {
                         System.out.printf("  %s %-12s (%d,%d) DERROTADO%n", abrev, campeon.obtenerNombre(), i, j);
                     }
@@ -158,37 +155,6 @@ public class VisualCombate {
         System.out.println();
     }
 
-    /**
-     * Genera la barra de vida de 10 segmentos proporcionales con almohadillas y guiones.
-     *
-     * @param actual Vida actual del campeón.
-     * @param maxima Vida máxima del campeón.
-     * @return texto representativo de la barra, por ejemplo [######----].
-     */
-    private static String armarBarraVida(int actual, int maxima) {
-        StringBuilder barra = new StringBuilder("[");
-        int llenos = 0;
-        int k;
-
-        if (maxima > 0) {
-            llenos = (actual * LONGITUD_BARRA_VIDA) / maxima;
-            if (llenos > LONGITUD_BARRA_VIDA) {
-                llenos = LONGITUD_BARRA_VIDA;
-            } else if (llenos < 0) {
-                llenos = 0;
-            }
-        }
-
-        for (k = 0; k < llenos; k++) {
-            barra.append("#");
-        }
-        for (k = llenos; k < LONGITUD_BARRA_VIDA; k++) {
-            barra.append("-");
-        }
-        barra.append("]");
-
-        return barra.toString();
-    }
 
     /**
      * Obtiene las primeras tres letras del nombre de una unidad.
