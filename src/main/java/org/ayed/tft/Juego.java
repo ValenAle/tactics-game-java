@@ -80,17 +80,17 @@ public class Juego {
     private void mostrarMenu() {
         System.out.println("\nOro: " + ejercito.obtenerOro() + " | Nivel: " + ejercito.obtenerNivel());
         System.out.println("Opciones:\n"
-                + "  1. comprar\n"
-                + "  2. vender\n"
-                + "  3. refrescar\n"
-                + "  4. desplegar\n"
-                + "  5. replegar\n"
-                + "  6. equipar\n"
-                + "  7. combinar\n"
-                + "  8. combatir\n"
-                + "  9. guardar\n"
-                + " 10. cargar\n"
-                + " 11. salir");
+                + "  - comprar\n"
+                + "  - vender\n"
+                + "  - refrescar\n"
+                + "  - desplegar\n"
+                + "  - replegar\n"
+                + "  - equipar\n"
+                + "  - combinar\n"
+                + "  - combatir\n"
+                + "  - guardar\n"
+                + "  - cargar\n"
+                + "  - salir");
         System.out.print("Ingrese una opcion: ");
     }
 
