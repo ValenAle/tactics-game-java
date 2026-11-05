@@ -242,7 +242,8 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-        // TODO: Completar.
+        this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
+        this.mana = MANA_INICIO;
     }
 
     /**
@@ -259,12 +260,18 @@ public class Campeon {
      * <p>
      * La vida nunca queda por debajo de cero.
      *
-     * @param danio Daño a descontar.
+     *  @param danio Daño a descontar.
      *              No puede ser negativo.
      * @throws IllegalArgumentException si el daño es negativo.
      */
     public void recibirDanio(int danio) {
-        // TODO: Completar.
+        if (danio < 0) {
+            throw new IllegalArgumentException("El daño no puede ser negativo");
+        }
+        this.vidaActual -= danio;
+        if (this.vidaActual < 0) {
+            this.vidaActual = 0;
+        }
     }
 
     /**
