@@ -79,19 +79,22 @@ public class Lista<T> {
             throw new ExcepcionLista("El indice no puede ser negativo ni mayor al tamaño de la lista.");
         }
 
+        Nodo<T> nodoNuevo;
+        Nodo<T> nodoActual;
+
         if (indice == tamanio()) {
             agregar(dato);
         } else if (indice == 0) {
-            Nodo<T> nodoNuevo = new Nodo<>(dato, null, this.primero);
+            nodoNuevo = new Nodo<>(dato, null, this.primero);
             this.primero.anterior = nodoNuevo;
             this.primero = nodoNuevo;
             cantidadDatos++;
         } else {
-            Nodo<T> nodoActual = this.primero;
+            nodoActual = this.primero;
             for (int i = 0; i < indice; i++) {
                 nodoActual = nodoActual.siguiente;
             }
-            Nodo<T> nodoNuevo = new Nodo<>(dato, nodoActual.anterior, nodoActual);
+            nodoNuevo = new Nodo<>(dato, nodoActual.anterior, nodoActual);
             nodoActual.anterior.siguiente = nodoNuevo;
             nodoActual.anterior = nodoNuevo;
             cantidadDatos++;

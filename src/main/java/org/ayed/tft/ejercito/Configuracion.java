@@ -35,11 +35,13 @@ public class Configuracion {
     public static Lista<Campeon> cargarCampeones(String ruta) throws IOException {
         Lista<Campeon> campeones = new Lista<Campeon>();
         JSONArray arreglo = leerArreglo(ruta, CLAVE_CAMPEONES);
+        JSONObject c;
+        Estadisticas base;
 
         for (int i = 0; i < arreglo.length(); i++) {
             try {
-                JSONObject c = arreglo.getJSONObject(i);
-                Estadisticas base = new Estadisticas(c.getInt("vida"), c.getInt("danio"), c.getInt("rango"), c.getInt("cadencia"), c.getInt("manaMaximo"), c.getInt("manaPorAtaque"));
+                c = arreglo.getJSONObject(i);
+                base = new Estadisticas(c.getInt("vida"), c.getInt("danio"), c.getInt("rango"), c.getInt("cadencia"), c.getInt("manaMaximo"), c.getInt("manaPorAtaque"));
                 campeones.agregar(new Campeon(c.getString("nombre"), Rareza.valueOf(c.getString("rareza").toUpperCase()), base));
             } catch (JSONException | IllegalArgumentException e) {
                 throw new IllegalArgumentException("Campeón #" + (i + 1) + " inválido: " + e.getMessage());
@@ -59,10 +61,11 @@ public class Configuracion {
     public static Lista<Componente> cargarComponentes(String ruta) throws IOException {
         Lista<Componente> componentes = new Lista<Componente>();
         JSONArray arreglo = leerArreglo(ruta, CLAVE_COMPONENTES);
+        JSONObject c;
 
         for (int i = 0; i < arreglo.length(); i++) {
             try {
-                JSONObject c = arreglo.getJSONObject(i);
+                c = arreglo.getJSONObject(i);
                 componentes.agregar(new Componente(c.getString("nombre"), Estadistica.valueOf(c.getString("estadistica").toUpperCase()), c.getInt("bonificacion")));
             } catch (JSONException | IllegalArgumentException e) {
                 throw new IllegalArgumentException("Componente #" + (i + 1) + " inválido: " + e.getMessage());
@@ -85,10 +88,11 @@ public class Configuracion {
         throws IOException {
         Combinador combinador = new Combinador();
         JSONArray arreglo = leerArreglo(ruta, CLAVE_COMBINACIONES);
+        JSONObject c;
 
         for (int i = 0; i < arreglo.length(); i++) {
             try {
-                JSONObject c = arreglo.getJSONObject(i);
+                c = arreglo.getJSONObject(i);
                 combinador.agregar(buscarComponente(componentes, c.getString("primero")), buscarComponente(componentes, c.getString("segundo")), c.getString("resultado"));
             } catch (JSONException | IllegalArgumentException e) {
                 throw new IllegalArgumentException("Combinación #" + (i + 1) + " inválida: " + e.getMessage());
@@ -97,8 +101,15 @@ public class Configuracion {
         return combinador;
     }
 
-    /** 
-     * Abre el archivo una sola vez y devuelve el arreglo indicado. 
+    /**
+     * Lee un archivo JSON y devuelve el arreglo asociado a la clave indicada.
+     *
+     * @param ruta  ruta del archivo JSON.
+     * @param clave clave cuyo valor debe ser un arreglo JSON.
+     * @return el arreglo asociado a la clave.
+     * @throws IOException si no se puede leer el archivo.
+     * @throws IllegalArgumentException si el JSON es inválido o la clave no
+     *                                  corresponde a un arreglo.
      */
     private static JSONArray leerArreglo(String ruta, String clave) throws IOException {
         String contenido = Files.readString(Paths.get(ruta));

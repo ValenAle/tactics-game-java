@@ -47,10 +47,12 @@ public class Pila<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
+        Nodo<T> nodoNuevo;
+
         if (vacio()) {
             this.ultimo = new Nodo<>(dato);
         } else {
-            Nodo<T> nodoNuevo = new Nodo<>(dato, this.ultimo, null);
+            nodoNuevo = new Nodo<>(dato, this.ultimo, null);
             this.ultimo.siguiente = nodoNuevo;
             this.ultimo = nodoNuevo;
         }

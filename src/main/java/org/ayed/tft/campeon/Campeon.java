@@ -29,6 +29,7 @@ public class Campeon {
     private static final int MIN_VARIACION_DANIO = -20;
     private static final int MAX_VARIACION_DANIO = 20;
     private static final int DANIO_AUMENTO_MANA = 10;
+    private static final int PORCENTAJE_DANIO = 100;
 
     /**
      * Constructor de Campeon.
@@ -242,7 +243,8 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-        // TODO: Completar.
+        this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
+        this.mana = MANA_INICIO;
     }
 
     /**
@@ -264,7 +266,13 @@ public class Campeon {
      * @throws IllegalArgumentException si el daño es negativo.
      */
     public void recibirDanio(int danio) {
-        // TODO: Completar.
+        if (danio < 0) {
+            throw new IllegalArgumentException("El daño no puede ser negativo");
+        }
+        this.vidaActual -= danio;
+        if (this.vidaActual < 0) {
+            this.vidaActual = 0;
+        }
     }
 
     /**
@@ -319,7 +327,7 @@ public class Campeon {
 
         int danio = this.obtenerEstadistica(Estadistica.DANIO);
         int variacion = rng.entero(MIN_VARIACION_DANIO, MAX_VARIACION_DANIO);
-        int danioFinal = danio + (danio * variacion / 100);
+        int danioFinal = danio + (danio * variacion / PORCENTAJE_DANIO);
         objetivo.recibirDanio(danioFinal);
     }
 
@@ -345,7 +353,7 @@ public class Campeon {
         
         int danio = this.obtenerEstadistica(Estadistica.DANIO);
         int variacion = rng.entero(MIN_VARIACION_DANIO, MAX_VARIACION_DANIO);
-        int danioFinal = danio + (danio * variacion / 100);
+        int danioFinal = danio + (danio * variacion / PORCENTAJE_DANIO);
         objetivo.recibirDanio(danioFinal);
         this.mana = MANA_INICIO;
     }
@@ -362,12 +370,13 @@ public class Campeon {
     @Override
     public boolean equals(Object otro) {
         boolean resultado;
+        Campeon otroCampeon;
         if (this == otro) {
             resultado = true;
         } else if (otro == null || !(otro instanceof Campeon)) {
             resultado = false;
         } else {
-            Campeon otroCampeon = (Campeon) otro;
+            otroCampeon = (Campeon) otro;
             resultado = this.estrella == otroCampeon.estrella && this.nombre.equals(otroCampeon.nombre);
         }
         return resultado; 

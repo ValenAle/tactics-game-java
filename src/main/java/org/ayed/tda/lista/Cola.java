@@ -43,11 +43,13 @@ public class Cola<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
+        Nodo<T> nuevoNodo;
+
         if (vacio()) {
             this.primero = new Nodo<>(dato);
             this.ultimo = this.primero;
         } else {
-            Nodo<T> nuevoNodo = new Nodo<>(dato, null, this.primero);
+            nuevoNodo = new Nodo<>(dato, null, this.primero);
             this.ultimo.anterior = nuevoNodo;
             this.ultimo = nuevoNodo;
         }
@@ -64,8 +66,10 @@ public class Cola<T> {
         if (vacio()) {
             throw new ExcepcionLista("La cola no puede estar vacía");
         }
+
         Nodo<T> actual = this.primero;
         T datoEliminado = actual.dato;
+        
         if (actual.anterior != null) {
             this.primero = actual.anterior;
             this.primero.siguiente = null;

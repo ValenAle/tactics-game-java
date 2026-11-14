@@ -33,7 +33,13 @@ public class Juego {
     private RNG rng;
 
     /**
-     * Constructor del Juego por consola
+     * Crea el juego por consola con el ejército, el catálogo, el combinador
+     * de objetos y el generador aleatorio indicados.
+     *
+     * @param ejercito ejército cuyo estado modificará el juego.
+     * @param catalogo catálogo de campeones disponible.
+     * @param combinador combinador de componentes.
+     * @param rng generador de números aleatorios utilizado durante la partida.
      */
     public Juego(Ejercito ejercito, Catalogo catalogo, Combinador combinador, RNG rng) {
         this.entrada = new Scanner(System.in);
@@ -44,13 +50,16 @@ public class Juego {
     }
 
     /**
-     * Inicia el bucle principal del juego.
+     * Ejecuta el bucle principal del juego: muestra el menú, lee comandos y
+     * llama al método correspondiente hasta que el usuario elige salir.
+     * Los errores de ejecución se muestran por consola y no detienen el bucle.
      */
     public void iniciar() {
         boolean salir = false;
+        String comando;
         while (!salir) {
             mostrarMenu();
-            String comando = entrada.nextLine().trim().toLowerCase();
+            comando = entrada.nextLine().trim().toLowerCase();
             try {
                 switch (comando) {
                     case "comprar" -> comprar();
@@ -95,7 +104,11 @@ public class Juego {
     }
 
     /**
-     * Lee un numero entero desde la entrada estandar con validacion.
+     * Solicita un número entero mediante la entrada estándar. Si el usuario
+     * ingresa un valor no válido, vuelve a solicitarlo.
+     *
+     * @param mensaje texto que se muestra antes de leer el número.
+     * @return el entero ingresado por el usuario.
      */
     private int leerEntero(String mensaje) {
         Integer valor = null;
@@ -115,8 +128,9 @@ public class Juego {
      */
     private void listarOfertas() {
         Tienda tienda = ejercito.obtenerTienda();
+        Campeon oferta;
         for (int i = 0; i < tienda.obtenerCantidadOfertas(); i++) {
-            Campeon oferta = tienda.obtenerOferta(i);
+            oferta = tienda.obtenerOferta(i);
             System.out.println("  " + i + ": " + (oferta != null ? oferta.obtenerNombre() : "[Vacia]"));
         }
     }
@@ -125,8 +139,9 @@ public class Juego {
      * Muestra los campeones alojados en el banco del jugador.
      */
     private void listarBanco() {
+        Campeon c;
         for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
-            Campeon c = ejercito.obtenerDelBanco(i);
+            c = ejercito.obtenerDelBanco(i);
             System.out.println("  " + i + ": " + (c != null ? c.obtenerNombre() : "[Vacio]"));
         }
     }
@@ -135,8 +150,9 @@ public class Juego {
      * Muestra los objetos disponibles en el inventario
      */
     private void listarInventario() {
+        Objeto o;
         for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++) {
-            Objeto o = ejercito.obtenerObjeto(i);
+            o = ejercito.obtenerObjeto(i);
             System.out.println("  " + i + ": " + o.obtenerNombre());
         }
     }
@@ -225,9 +241,9 @@ public class Juego {
             return;
         }
         listarInventario();
-        int a = leerEntero("Primer componente: ");
-        int b = leerEntero("Segundo componente: ");
-        ejercito.combinarObjetos(a, b, combinador);
+        int primerComponente = leerEntero("Primer componente: ");
+        int segundoComponente = leerEntero("Segundo componente: ");
+        ejercito.combinarObjetos(primerComponente, segundoComponente, combinador);
         System.out.println("¡Objetos combinados con exito!");
     }
 
@@ -282,7 +298,13 @@ public class Juego {
     }
 
     /**
-     * Verifica si existen campeones dentro de un rango de filas del tablero.
+     * Comprueba si hay al menos un campeón en las filas indicadas del tablero.
+     *
+     * @param tablero tablero que se inspecciona.
+     * @param desde primera fila incluida.
+     * @param hasta última fila excluida.
+     * @return {@code true} si encuentra un campeón en ese rango; {@code false}
+     *         en caso contrario.
      */
     private boolean hayCampeonesEnMitad(Tablero tablero, int desde, int hasta) {
         boolean hay = false;
@@ -295,17 +317,22 @@ public class Juego {
     }
 
     /**
-     * Despliega los campeones enemigos predefinidos en la mitad superior.
+     * Crea y coloca en el tablero los campeones enemigos definidos para el juego.
+     *
+     * @param tablero tablero donde se ubicarán los enemigos.
      */
     private void colocarEnemigos(Tablero tablero) {
+        Campeon enemigo;
         for (int i = 0; i < ENEMIGOS.length; i++) {
-            Campeon enemigo = new Campeon(catalogo.obtener(ENEMIGOS[i]));
+            enemigo = new Campeon(catalogo.obtener(ENEMIGOS[i]));
             tablero.colocar(POSICIONES_ENEMIGOS[i][0], POSICIONES_ENEMIGOS[i][1], enemigo);
         }
     }
 
     /**
-     * Quita del tablero a todos los campeones de la mitad superior enemiga.
+     * Quita del tablero todos los campeones ubicados en la mitad superior.
+     *
+     * @param tablero tablero del que se retirarán los campeones.
      */
     private void retirarEnemigos(Tablero tablero) {
         for (int i = 0; i < tablero.obtenerFilas() / 2; i++) {
@@ -318,7 +345,10 @@ public class Juego {
     }
 
     /**
-     * Restaura la vida completa y reinicia el mana de los campeones aliados.
+     * Reinicia a los campeones ubicados en la mitad inferior del tablero,
+     * restaurando su vida y reiniciando su maná.
+     *
+     * @param tablero tablero cuyos campeones aliados se reiniciarán.
      */
     private void reiniciarAliados(Tablero tablero) {
         for (int i = tablero.obtenerFilas() / 2; i < tablero.obtenerFilas(); i++) {
@@ -331,7 +361,10 @@ public class Juego {
     }
 
     /**
-     * Pausa la ejecucion del hilo durante una cantidad de milisegundos.
+     * Suspende temporalmente la ejecución del hilo actual. Si la espera se
+     * interrumpe, restaura el estado de interrupción del hilo.
+     *
+     * @param milisegundos duración de la pausa, en milisegundos.
      */
     private void pausar(int milisegundos) {
         try {

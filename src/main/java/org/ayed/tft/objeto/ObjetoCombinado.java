@@ -45,10 +45,20 @@ public class ObjetoCombinado implements Objeto {
         return this.primero.obtenerBonificacion(estadistica) + this.segundo.obtenerBonificacion(estadistica);
     }
 
+    /**
+     * Obtiene el primer componente de este objeto combinado.
+     *
+     * @return el primer componente.
+     */
     public Componente obtenerPrimero() {
         return this.primero;
     }
 
+    /**
+     * Obtiene el segundo componente de este objeto combinado.
+     *
+     * @return el segundo componente.
+     */
     public Componente obtenerSegundo() {
         return this.segundo;
     }
