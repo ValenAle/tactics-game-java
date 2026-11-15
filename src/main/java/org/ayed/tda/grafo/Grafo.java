@@ -1,7 +1,12 @@
 package org.ayed.tda.grafo;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
+import org.ayed.tda.conjunto.Conjunto;
+import org.ayed.tda.diccionario.Diccionario;
+import org.ayed.tda.lista.Cola;
+import org.ayed.tda.lista.Lista;
 /**
  * Esta implementación de Grafo representa un grafo no
  * dirigido.
@@ -149,4 +154,61 @@ public class Grafo<T> {
         }
         return adyacencias.get(vertice);
     }
+
+    /**
+     * Obtiene el camino más corto entre dos vértices, medido en cantidad de
+     * aristas, usando BFS.
+     * 
+     * @param origen Vértice desde el que se parte
+     *               Debe existir en el grafo.
+     * @param destino Vértice al que se quiere llegar
+     *                Debe existir en el grafo.
+     * @return la lista de vértices del camino.
+     * @throws ExcepcionGrafo si el origen o el destino no existen en el grafo.
+     */
+    public Lista<T> camino(T origen, T destino) {
+        if (!adyacencias.containsKey(origen) || !adyacencias.containsKey(destino)) {
+            throw new ExcepcionGrafo("Origen o Destino no existen en el grafo");
+        }
+
+        Lista<T> camino = new Lista<>();
+
+        if (origen.equals(destino)) {
+            camino.agregar(origen);
+            return camino;
+        }
+
+        int cantidadVertices = adyacencias.size();
+        Cola<T> cola = new Cola<>();
+        Conjunto<T> visitados = new Conjunto<>(cantidadVertices);
+        Diccionario<T, T> vinoDesde = new Diccionario<>(cantidadVertices);
+
+        visitados.agregar(origen);
+        cola.agregar(origen);
+        boolean encontrado = false;
+
+        while (!cola.vacio() && !encontrado) {
+            T lugar = cola.eliminar();
+            for (T adyacencia : obtenerAdyacentes(lugar).keySet()) {
+                if (visitados.agregar(adyacencia)) {
+                    vinoDesde.agregar(adyacencia, lugar);
+                    cola.agregar(adyacencia);
+                    if (adyacencia.equals(destino)) {
+                        encontrado = true;
+                    }
+                }
+            }
+        }
+
+        if (encontrado) {
+            T actual = destino;
+            while (!actual.equals(origen)) {
+                camino.agregar(actual, 0);
+                actual = vinoDesde.obtenerValor(actual);
+            }
+            camino.agregar(origen, 0);
+        }
+        return camino;
+    }
+
 }
