@@ -186,9 +186,11 @@ public class Grafo<T> {
         visitados.agregar(origen);
         cola.agregar(origen);
         boolean encontrado = false;
+        T lugar;
+        T actual;
 
         while (!cola.vacio() && !encontrado) {
-            T lugar = cola.eliminar();
+            lugar = cola.eliminar();
             for (T adyacencia : obtenerAdyacentes(lugar).keySet()) {
                 if (visitados.agregar(adyacencia)) {
                     vinoDesde.agregar(adyacencia, lugar);
@@ -201,7 +203,7 @@ public class Grafo<T> {
         }
 
         if (encontrado) {
-            T actual = destino;
+            actual = destino;
             while (!actual.equals(origen)) {
                 camino.agregar(actual, 0);
                 actual = vinoDesde.obtenerValor(actual);
