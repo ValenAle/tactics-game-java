@@ -215,12 +215,7 @@ public class Ejercito {
             }
 
             for (int i = 0; i < iguales.tamanio(); i++) {
-                while (iguales.obtener(i).obtenerCantidadObjetos() > 0) {
-                    objetoVendido = iguales.obtener(i).desequipar(0);
-                    if (objetoVendido != null) {
-                        this.agregarObjeto(objetoVendido);
-                    }
-                }
+                recuperarObjetos(iguales.obtener(i));
             }
 
             nuevo = new Campeon(iguales.obtener(0));
@@ -247,14 +242,7 @@ public class Ejercito {
         }
 
         Campeon vendido = this.banco.quitar(indice);
-        Objeto objetoVendido;
-
-        while (vendido.obtenerCantidadObjetos() > 0) {
-            objetoVendido = vendido.desequipar(0);
-            if (objetoVendido != null) {
-                this.agregarObjeto(objetoVendido);
-            }
-        }
+        recuperarObjetos(vendido);
         this.tienda.devolver(vendido);
         this.oro += vendido.obtenerRareza().obtenerCosto() * vendido.obtenerEstrellas();
     }
@@ -281,15 +269,24 @@ public class Ejercito {
         }
 
         Campeon vendido = this.tablero.quitar(fila, columna);
-        Objeto objetoVendido;
-        while (vendido.obtenerCantidadObjetos() > 0) {
-            objetoVendido = vendido.desequipar(0);
-            if (objetoVendido != null) {
-                this.agregarObjeto(objetoVendido);
-            }
-        }
+        recuperarObjetos(vendido);
         this.tienda.devolver(vendido);
         this.oro += vendido.obtenerRareza().obtenerCosto() * vendido.obtenerEstrellas();
+    }
+
+    /**
+     * Quita todos los objetos de un campeon y los devuelve al inventario.
+     * 
+     * @param campeon Campeon cuyos objetos se van a recuperar.
+     */
+    private void recuperarObjetos(Campeon campeon) {
+        Objeto objeto;
+        while (campeon.obtenerCantidadObjetos() > 0) {
+            objeto = campeon.desequipar(0);
+            if (objeto != null) {
+                this.agregarObjeto(objeto);
+            }
+        }
     }
 
     /**
@@ -388,6 +385,10 @@ public class Ejercito {
             } else {
                 i++;
             }
+        }
+
+        if (!agregado) {
+            throw new ObjetosLlenosException("El inventario esta lleno");
         }
     }
 

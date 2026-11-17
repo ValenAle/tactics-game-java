@@ -145,7 +145,7 @@ public class VisualCombate {
                         vidaActual = campeon.obtenerVidaActual();
                         vidaMaxima = campeon.obtenerEstadistica(Estadistica.VIDA);
 
-                        System.out.printf("  %s %-12s (%d,%d) %s %d/%d%n", abrev, campeon.obtenerNombre(), i, j, vidaActual, vidaMaxima);
+                        System.out.printf("  %s %-12s (%d,%d) %d/%d%n", abrev, campeon.obtenerNombre(), i, j, vidaActual, vidaMaxima);
                     } else {
                         System.out.printf("  %s %-12s (%d,%d) DERROTADO%n", abrev, campeon.obtenerNombre(), i, j);
                     }

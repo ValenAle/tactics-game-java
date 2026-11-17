@@ -69,27 +69,33 @@ mvn test -Dtest=PilaTest,ColaTest -DfailIfNoSpecifiedTests=false
 
 Estas son las suites de cada entrega:
 
-| Entrega | Suites |
-| :-- | :-- |
-| 1 | `VectorEstaticoTest`, `VectorDinamicoTest`, `MatrizTest`, `RarezaTest`, `EstadisticasTest`, `ComponenteTest`, `CampeonTest`, `BancoTest`, `TableroTest`, `CatalogoTest`, `TiendaTest`, `EjercitoTest` |
-| 2 | `ListaTest`, `PilaTest`, `ColaTest`, `ColaPrioridadTest`, `DiccionarioOrdenadoTest`, `ConjuntoOrdenadoTest`, `CampeonCombateTest`, `CombinadorTest`, `CombateTest` |
-| 3 | `DiccionarioTest`, `ConjuntoTest` |
+| Entrega | Suites                                                                                                                                                                                                |
+| :------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | `VectorEstaticoTest`, `VectorDinamicoTest`, `MatrizTest`, `RarezaTest`, `EstadisticasTest`, `ComponenteTest`, `CampeonTest`, `BancoTest`, `TableroTest`, `CatalogoTest`, `TiendaTest`, `EjercitoTest` |
+| 2       | `ListaTest`, `PilaTest`, `ColaTest`, `ColaPrioridadTest`, `DiccionarioOrdenadoTest`, `ConjuntoOrdenadoTest`, `CampeonCombateTest`, `CombinadorTest`, `CombateTest`                                    |
+| 3       | `DiccionarioTest`, `ConjuntoTest`                                                                                                                                                                     |
 
 ## Aclaraciones para el corrector
 
 ### Guardado de la partida
+
 El formato elegido para guardar la partida es JSON, usando la librería org.json. Se eligió este formato en lugar de un texto plano armado a mano porque permite representar datos anidados de forma clara, como un campeón junto con la lista de objetos que tiene equipados, sin tener que inventar separadores propios (como ;, , o :) ni parsear el archivo a mano con split. Además, cada dato queda identificado por su nombre dentro del archivo, lo que lo hace más fácil de leer y reduce el riesgo de errores al reconstruir la partida.
 
 ### Archivos de configuración
+
 Las estadísticas de los campeones, los componentes y las combinaciones de objetos se cargan desde archivos JSON, para poder balancear el juego sin recompilar. Se usa JSON por la misma razón que en el guardado: un solo formato en todo el proyecto, con campos con nombre que se validan al cargar. Cada archivo se abre una sola vez, y si algo es inválido el programa indica cuál elemento falló.
 
-El formato elegido para guardar la partida es JSON, usando la librería `org.json`. 
-Se eligió este formato en lugar de un texto plano armado a mano porque permite 
-representar datos anidados de forma clara, como un campeón junto con la lista de 
-objetos que tiene equipados, sin tener que inventar separadores propios (como `;`, 
-`,` o `:`) ni parsear el archivo a mano con `split`. Además, cada dato queda 
-identificado por su nombre dentro del archivo, lo que lo hace más fácil de leer 
+El formato elegido para guardar la partida es JSON, usando la librería `org.json`.
+Se eligió este formato en lugar de un texto plano armado a mano porque permite
+representar datos anidados de forma clara, como un campeón junto con la lista de
+objetos que tiene equipados, sin tener que inventar separadores propios (como `;`,
+`,` o `:`) ni parsear el archivo a mano con `split`. Además, cada dato queda
+identificado por su nombre dentro del archivo, lo que lo hace más fácil de leer
 y reduce el riesgo de errores al reconstruir la partida.
+
+### Camino mínimo con BFS.
+
+Para mover a los campeones se necesita el camino más corto entre dos celdas del tablero. Se eligió BFS porque todas las aristas pesan lo mismo, y en ese caso explora por capas y el primer camino que llega al destino es el más corto. Su complejidad es O(V + E) en tiempo y O(V) en espacio. Se descartó DFS porque no garantiza el camino mínimo, y Dijkstra y A\* porque, aunque lo garantizan, cuestan O((V + E) log V) por la cola de prioridad y con pesos uniformes no aportan nada. Usa la `Cola` para las celdas pendientes, el `Conjunto` para las visitadas y el `Diccionario` para reconstruir el camino.
 
 ---
 
