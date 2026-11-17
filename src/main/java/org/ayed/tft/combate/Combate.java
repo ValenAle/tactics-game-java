@@ -31,6 +31,7 @@ public class Combate {
     private Lista<Campeon> enemigos;
     private Lista<String> eventos;
     private ColaPrioridad<EquiposCombate> colaPrioridad;
+    private Campeon[][] posicionesIniciales;
 
     /**
      * Constructor de Combate.
@@ -67,9 +68,12 @@ public class Combate {
         int cicloInicial;
         Equipo equipoCorrespondiente;
 
+        this.posicionesIniciales = new Campeon[tablero.obtenerFilas()][tablero.obtenerColumnas()];
+
         for (int i = 0; i < tablero.obtenerFilas(); i++) {
             for (int j = 0; j < tablero.obtenerColumnas(); j++) {
                 campeon = tablero.obtener(i, j);
+                this.posicionesIniciales[i][j] = campeon;
                 if (campeon != null) {
                     campeon.reiniciar();
                     if (i < mitad) {
@@ -110,7 +114,35 @@ public class Combate {
                     ejecutarTurno(proximoCiclo);
                 } else {
                     hayCiclos = false;
-                } 
+                }
+            }
+        }
+
+        if (obtenerResultado() != Resultado.EN_CURSO) {
+            restaurarPosicionesIniciales();
+        }
+    }
+
+    /**
+     * Restaura a todos los campeones a sus posiciones originales en el tablero.
+     * Si se finalizo el combate.
+     */
+    private void restaurarPosicionesIniciales() {
+        Campeon inicial;
+        for (int i = 0; i < this.tablero.obtenerFilas(); i++) {
+            for (int j = 0; j < this.tablero.obtenerColumnas(); j++) {
+                if (this.tablero.obtener(i, j) != null) {
+                    this.tablero.quitar(i, j);
+                }
+            }
+        }
+
+        for (int i = 0; i < this.tablero.obtenerFilas(); i++) {
+            for (int j = 0; j < this.tablero.obtenerColumnas(); j++) {
+                inicial = this.posicionesIniciales[i][j];
+                if (inicial != null) {
+                    this.tablero.colocar(i, j, inicial);
+                }
             }
         }
     }
@@ -118,7 +150,7 @@ public class Combate {
     /**
      * Ejecuta la accion de un campeon vivo.
      * Si el campeon no esta vivo, no hace nada.
-     * 
+     *
      * @param turno Turno a ejecutar, con el campeón, su bando y su ciclo.
      */
     private void ejecutarTurno(EquiposCombate turno) {
@@ -131,8 +163,8 @@ public class Combate {
         int rango;
 
         if (campeonActual.estaVivo()) {
-            objetivo = elegirObjetivo(turno.obtenerEquipo());
             posicionActual = buscarPosicion(campeonActual);
+            objetivo = elegirObjetivo(posicionActual, turno.obtenerEquipo());
             posicionObjetivo = buscarPosicion(objetivo);
             distancia = calcularDistancia(posicionActual, posicionObjetivo);
             rango = campeonActual.obtenerEstadistica(Estadistica.RANGO);
@@ -143,7 +175,7 @@ public class Combate {
 
                 if (campeonActual.obtenerMana() >= campeonActual.obtenerEstadistica(Estadistica.MANA_MAXIMO) && obtenerResultado() == Resultado.EN_CURSO) {
                     if (!objetivo.estaVivo()) {
-                        objetivo = elegirObjetivo(turno.obtenerEquipo());
+                        objetivo = elegirObjetivo(posicionActual, turno.obtenerEquipo());
                     }
                     campeonActual.lanzarHabilidad(objetivo, this.rng);
                     registrarAtaque(turno.obtenerEquipo(), campeonActual, "lanza habilidad a" ,objetivo);
@@ -181,9 +213,13 @@ public class Combate {
      * @param equipoAtacante Equipo que ataca.
      * @return un campeon vivo del equipo oponente.
      */
-    private Campeon elegirObjetivo(Equipo equipoAtacante){
+    private Campeon elegirObjetivo(Posicion posicionActual, Equipo equipoAtacante){
         Lista<Campeon> campeonesOponentes;
+        Campeon mejorObjetivo;
+        int mejorDistancia;
         Campeon oponente;
+        Posicion posOponente;
+        int distancia;
 
         if (equipoAtacante == Equipo.ALIADO){
             campeonesOponentes = this.enemigos;
@@ -191,32 +227,24 @@ public class Combate {
             campeonesOponentes = this.aliados;
         }
 
-        int contarOponentesVivos = 0;
+        mejorObjetivo = null;
+        mejorDistancia = Integer.MAX_VALUE;
+
         for (int i = 0; i < campeonesOponentes.tamanio(); i++){
             oponente = campeonesOponentes.dato(i);
             if (oponente.estaVivo()){
-                contarOponentesVivos++;
+                posOponente = buscarPosicion(oponente);
+                if (posOponente != null) {
+                    distancia = calcularDistancia(posicionActual, posOponente);
+                    if (distancia < mejorDistancia) {
+                        mejorDistancia = distancia;
+                        mejorObjetivo = oponente;
+                    }
+                }
             } 
         }
-
-        int indiceAleatorio = this.rng.entero(0, contarOponentesVivos);
-        int indiceActual = 0;
-        int contador = 0;
-        boolean encontrado = false;
-        while (indiceActual < campeonesOponentes.tamanio() && !encontrado){
-            oponente = campeonesOponentes.dato(indiceActual);
-            if (oponente.estaVivo()){
-                if (contador == indiceAleatorio){
-                    encontrado = true;
-                } else {
-                    contador++;
-                    indiceActual++;
-                }
-            } else {
-                indiceActual++;
-            }
-        }
-        return campeonesOponentes.dato(indiceActual);
+        
+        return mejorObjetivo;
     }
 
     /**
