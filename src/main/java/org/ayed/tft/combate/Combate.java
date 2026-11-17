@@ -164,7 +164,12 @@ public class Combate {
 
         if (campeonActual.estaVivo()) {
             posicionActual = buscarPosicion(campeonActual);
-            objetivo = elegirObjetivo(posicionActual, turno.obtenerEquipo());
+
+            objetivo = turno.obtenerObjetivo();
+            if (objetivo == null || !objetivo.estaVivo()) {
+                objetivo = elegirObjetivo(posicionActual, turno.obtenerEquipo());
+            }
+            
             posicionObjetivo = buscarPosicion(objetivo);
             distancia = calcularDistancia(posicionActual, posicionObjetivo);
             rango = campeonActual.obtenerEstadistica(Estadistica.RANGO);
@@ -174,18 +179,15 @@ public class Combate {
                 registrarAtaque(turno.obtenerEquipo(), campeonActual, "ataca a" ,objetivo);
 
                 if (campeonActual.obtenerMana() >= campeonActual.obtenerEstadistica(Estadistica.MANA_MAXIMO) && obtenerResultado() == Resultado.EN_CURSO) {
-                    if (!objetivo.estaVivo()) {
-                        objetivo = elegirObjetivo(posicionActual, turno.obtenerEquipo());
-                    }
                     campeonActual.lanzarHabilidad(objetivo, this.rng);
                     registrarAtaque(turno.obtenerEquipo(), campeonActual, "lanza habilidad a" ,objetivo);
                 }
             } else {
-                moverHacia(posicionActual, posicionObjetivo);
+                moverHacia(turno.obtenerEquipo(), campeonActual, posicionActual, posicionObjetivo);
             }
             
             proximoCiclo = this.ciclosActuales + campeonActual.obtenerEstadistica(Estadistica.CADENCIA);
-            this.colaPrioridad.agregar(new EquiposCombate(campeonActual, turno.obtenerEquipo(), proximoCiclo));
+            this.colaPrioridad.agregar(new EquiposCombate(campeonActual, turno.obtenerEquipo(), proximoCiclo, objetivo));
         }
     }
 
@@ -195,8 +197,10 @@ public class Combate {
      * 
      * @param origen Posición actual del campeón que se desplaza.
      * @param destino Posición de la celda a la que se quiere llegar.
+     * @param origen Posición actual del campeón.
+     * @param destino Posición de la celda a la que se quiere llegar.
      */
-    private void moverHacia(Posicion origen, Posicion destino) {
+    private void moverHacia(Equipo equipo, Campeon campeon, Posicion origen, Posicion destino) {
         Grafo<Posicion> grafo = this.tablero.construirGrafo(origen, destino);
         Lista<Posicion> camino = grafo.camino(origen, destino);
         Posicion siguiente;
@@ -204,12 +208,14 @@ public class Combate {
         if (camino.tamanio() >= 2) {
             siguiente = camino.dato(1);
             this.tablero.mover(origen.obtenerFila(), origen.obtenerColumna(), siguiente.obtenerFila(), siguiente.obtenerColumna());
+            this.eventos.agregar("[" + equipo + "] " + campeon.obtenerNombre() + " se mueve a (" + siguiente.obtenerFila() + ", " + siguiente.obtenerColumna() + ")");
         }
     }
 
     /**
-     * Elige al azar un campeon vivo del equipo oponente.
+     * Elige al enemigo vivo más cercano a la posición dada.
      * 
+     * @param posicionActual Posición actual del campeón que busca un objetivo.
      * @param equipoAtacante Equipo que ataca.
      * @return un campeon vivo del equipo oponente.
      */

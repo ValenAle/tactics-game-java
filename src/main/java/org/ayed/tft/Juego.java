@@ -150,10 +150,10 @@ public class Juego {
      * Muestra los objetos disponibles en el inventario
      */
     private void listarInventario() {
-        Objeto o;
+        Objeto obj;
         for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++) {
-            o = ejercito.obtenerObjeto(i);
-            System.out.println("  " + i + ": " + o.obtenerNombre());
+            obj = ejercito.obtenerObjeto(i);
+            System.out.println("  " + i + ": " + obj.obtenerNombre());
         }
     }
 

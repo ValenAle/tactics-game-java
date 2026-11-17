@@ -71,24 +71,22 @@ public class VisualCombate {
         int filas = tablero.obtenerFilas();
         int columnas = tablero.obtenerColumnas();
         int mitad = filas / 2;
-        int i;
-        int j;
         Campeon campeon;
         String celda;
 
         System.out.print("     ");
-        for (j = 0; j < columnas; j++) {
+        for (int j = 0; j < columnas; j++) {
             System.out.print(j + "     ");
         }
         System.out.println();
 
-        for (i = 0; i < filas; i++) {
+        for (int i = 0; i < filas; i++) {
             if (i == mitad) {
                 System.out.println("   ---------------------------------------------");
             }
 
             System.out.print(i + "  ");
-            for (j = 0; j < columnas; j++) {
+            for (int j = 0; j < columnas; j++) {
                 campeon = tablero.obtener(i, j);
 
                 if (campeon == null) {
@@ -127,15 +125,13 @@ public class VisualCombate {
     private static void imprimirBando(Tablero tablero, int filaInicio, int filaFin, String titulo) {
         System.out.println(titulo);
 
-        int i;
-        int j;
         Campeon campeon;
         String abrev;
         int vidaActual;
         int vidaMaxima;
 
-        for (i = filaInicio; i < filaFin; i++) {
-            for (j = 0; j < tablero.obtenerColumnas(); j++) {
+        for (int i = filaInicio; i < filaFin; i++) {
+            for (int j = 0; j < tablero.obtenerColumnas(); j++) {
                 campeon = tablero.obtener(i, j);
 
                 if (campeon != null) {
