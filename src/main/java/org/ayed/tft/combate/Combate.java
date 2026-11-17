@@ -6,6 +6,9 @@ import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.tablero.Tablero;
+import org.ayed.tft.tablero.Posicion;
+import org.ayed.tda.grafo.Grafo;
+
 
 /**
  * Combate entre los campeones desplegados sobre un tablero.
@@ -120,24 +123,55 @@ public class Combate {
      */
     private void ejecutarTurno(EquiposCombate turno) {
         Campeon campeonActual = turno.obtenerCampeon();
-        Campeon objetivo;
         int proximoCiclo;
+        Campeon objetivo;
+        Posicion posicionActual;
+        Posicion posicionObjetivo;
+        int distancia;
+        int rango;
 
         if (campeonActual.estaVivo()) {
             objetivo = elegirObjetivo(turno.obtenerEquipo());
-            campeonActual.atacar(objetivo, this.rng);
-            registrarAtaque(turno.obtenerEquipo(), campeonActual, "ataca a" ,objetivo);
+            posicionActual = buscarPosicion(campeonActual);
+            posicionObjetivo = buscarPosicion(objetivo);
+            distancia = calcularDistancia(posicionActual, posicionObjetivo);
+            rango = campeonActual.obtenerEstadistica(Estadistica.RANGO);
+            
+            if (distancia <= rango) {
+                campeonActual.atacar(objetivo, this.rng);
+                registrarAtaque(turno.obtenerEquipo(), campeonActual, "ataca a" ,objetivo);
 
-            if (campeonActual.obtenerMana() >= campeonActual.obtenerEstadistica(Estadistica.MANA_MAXIMO) && obtenerResultado() == Resultado.EN_CURSO) {
-                if (!objetivo.estaVivo()) {
-                    objetivo = elegirObjetivo(turno.obtenerEquipo());
+                if (campeonActual.obtenerMana() >= campeonActual.obtenerEstadistica(Estadistica.MANA_MAXIMO) && obtenerResultado() == Resultado.EN_CURSO) {
+                    if (!objetivo.estaVivo()) {
+                        objetivo = elegirObjetivo(turno.obtenerEquipo());
+                    }
+                    campeonActual.lanzarHabilidad(objetivo, this.rng);
+                    registrarAtaque(turno.obtenerEquipo(), campeonActual, "lanza habilidad a" ,objetivo);
                 }
-                campeonActual.lanzarHabilidad(objetivo, this.rng);
-                registrarAtaque(turno.obtenerEquipo(), campeonActual, "lanza habilidad a" ,objetivo);
+            } else {
+                moverHacia(posicionActual, posicionObjetivo);
             }
-
+            
             proximoCiclo = this.ciclosActuales + campeonActual.obtenerEstadistica(Estadistica.CADENCIA);
             this.colaPrioridad.agregar(new EquiposCombate(campeonActual, turno.obtenerEquipo(), proximoCiclo));
+        }
+    }
+
+    /**
+     * Mueve a el campeón hacia la posición de destino, siguiendo el camino más corto
+     * encontrado en el tablero. Si no existe un camino disponible se queda en el lugar.
+     * 
+     * @param origen Posición actual del campeón que se desplaza.
+     * @param destino Posición de la celda a la que se quiere llegar.
+     */
+    private void moverHacia(Posicion origen, Posicion destino) {
+        Grafo<Posicion> grafo = this.tablero.construirGrafo(origen, destino);
+        Lista<Posicion> camino = grafo.camino(origen, destino);
+        Posicion siguiente;
+
+        if (camino.tamanio() >= 2) {
+            siguiente = camino.dato(1);
+            this.tablero.mover(origen.obtenerFila(), origen.obtenerColumna(), siguiente.obtenerFila(), siguiente.obtenerColumna());
         }
     }
 
@@ -246,16 +280,52 @@ public class Combate {
     }
 
     /**
-     * Obtiene el tablero.
+     * Obtiene el tablero donde se desarrolla el combate.
+     * 
+     * @return el tablero del combate.
      */
     public Tablero obtenerTablero() {
         return this.tablero;
     }
 
     /**
-     * Obtiene los ciclos actuales.
+     * Obtiene la cantidad de ciclos transcurridos en el combate.
+     * 
+     * @return la cantidad de ciclos actuales.
      */
     public int obtenerCiclosActuales() {
         return this.ciclosActuales;
+    }
+
+    /**
+     * Busca la posición de un campeon en el tablero.
+     * 
+     * @param campeon Campeon a buscar.
+     * @return la posicion del campeon, o null si no se encuentra.
+     */
+    private Posicion buscarPosicion(Campeon campeon) {
+        Posicion resultado = null;
+        for (int i = 0; i < tablero.obtenerFilas() && resultado == null; i++) {
+            for (int j = 0; j < tablero.obtenerColumnas() && resultado == null; j++) {
+                if (tablero.obtener(i, j) == campeon) {
+                    resultado = new Posicion(i, j);
+                }
+            }
+        }
+
+        return resultado;
+    }
+
+    /**
+     * Calcula la distancia en celdas (Manhattan) entre dos posiciones.
+     * 
+     * @param origen Posicion inicial.
+     * @param destino Posicion final.
+     * @return la distancia total entre ambas posiciones.
+     */
+    private int calcularDistancia(Posicion origen, Posicion destino) {
+        int filas = Math.abs(origen.obtenerFila() - destino.obtenerFila());
+        int columnas = Math.abs(origen.obtenerColumna() - destino.obtenerColumna());
+        return filas + columnas;
     }
 }
