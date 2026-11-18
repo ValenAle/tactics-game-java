@@ -5,6 +5,7 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tda.vector.VectorEstatico;
+import org.ayed.tda.vector.VectorDinamico;
 
 /**
  * Campeón del juego.
@@ -22,6 +23,7 @@ public class Campeon {
     private int mana;
     private int vidaActual;
     private VectorEstatico<Objeto> objetos;
+    private VectorDinamico<String> rasgos;
     private static final int MAX_OBJETOS = 3;
     private static final int MAX_ESTRELLAS = 3;
     private static final int ESTRELLA_INICIO = 1;
@@ -48,22 +50,7 @@ public class Campeon {
      *                                  estadísticas son nulas.
      */
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
-        if (nombre == null || nombre.isEmpty()) {
-            throw new IllegalArgumentException("El nombre no puede ser nulo ni vacio.");
-        }
-        if (rareza == null) {
-            throw new IllegalArgumentException("La rareza no puede ser nula.");
-        }
-        if (base == null) {
-            throw new IllegalArgumentException("Las estadisticas no pueden ser nulas.");
-        }
-        this.nombre = nombre;
-        this.rareza = rareza;
-        this.base = base;
-        this.estrella = ESTRELLA_INICIO;
-        this.mana = MANA_INICIO;
-        this.vidaActual = base.obtenerValor(Estadistica.VIDA);
-        this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
+        this(nombre, rareza, base, new VectorDinamico<String>());
     }
 
     /**
@@ -87,6 +74,31 @@ public class Campeon {
         this.mana = MANA_INICIO;
         this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
         this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
+        this.rasgos = new VectorDinamico<String>(campeon.rasgos);
+    }
+
+    public Campeon(String nombre, Rareza rareza, Estadisticas base, VectorDinamico<String> rasgos) {
+        if (nombre == null || nombre.isEmpty()) {
+            throw new IllegalArgumentException("El nombre no puede ser nulo ni vacio.");
+        }
+        if (rareza == null) {
+            throw new IllegalArgumentException("La rareza no puede ser nula.");
+        }
+        if (base == null) {
+            throw new IllegalArgumentException("Las estadisticas no pueden ser nulas.");
+        }
+        if (rasgos == null) {
+            throw new IllegalArgumentException("Los rasgos no pueden ser nulos.");
+        }
+
+        this.nombre = nombre;
+        this.rareza = rareza;
+        this.base = base;
+        this.estrella = ESTRELLA_INICIO;
+        this.mana = MANA_INICIO;
+        this.vidaActual = base.obtenerValor(Estadistica.VIDA);
+        this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
+        this.rasgos = new VectorDinamico<String>(rasgos);
     }
 
     /**
@@ -234,6 +246,30 @@ public class Campeon {
             throw new PosicionInvalidaException("La posicion esta fuera del rango");
         }
         return objetos.obtener(indice);
+    }
+
+    /**
+     * Obtiene la cantidad de rasgos que posee el campeón.
+     * 
+     * @return la cantidad de rasgos.
+     */
+    public int obtenerCantidadRasgos() {
+        return this.rasgos.tamanio();
+    }
+
+    /**
+     * Obtiene el nombre del rasgo en la posición indicada.
+     *
+     * @param indice Posición del ragos.
+     *               Debe estar entre 0 y obtenerCantidadRasgos() - 1.
+     * @return el nombre del rasgo en esa posición.
+     * @throws PosicionInvalidaException si el índice está fuera de rango.
+     */
+    public String obtenerRasgo(int indice) {
+        if (indice < 0 || indice >= obtenerCantidadRasgos()){
+            throw new PosicionInvalidaException("La posicion esta fuera del rango");
+        }
+        return this.rasgos.obtener(indice);
     }
 
     /**

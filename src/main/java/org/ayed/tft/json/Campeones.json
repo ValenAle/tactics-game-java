@@ -8,7 +8,11 @@
             "rango": 1,
             "cadencia": 3,
             "manaMaximo": 60,
-            "manaPorAtaque": 10
+            "manaPorAtaque": 10,
+            "rasgos": [
+                "Luchador",
+                "Demacia"
+            ]
         },
         {
             "nombre": "Annie",
@@ -18,7 +22,10 @@
             "rango": 2,
             "cadencia": 3,
             "manaMaximo": 70,
-            "manaPorAtaque": 10
+            "manaPorAtaque": 10,
+            "rasgos": [
+                "Mago"
+            ]
         },
         {
             "nombre": "Darius",
@@ -28,7 +35,10 @@
             "rango": 1,
             "cadencia": 4,
             "manaMaximo": 80,
-            "manaPorAtaque": 10
+            "manaPorAtaque": 10,
+            "rasgos": [
+                "Luchador"
+            ]
         },
         {
             "nombre": "Lux",
@@ -38,7 +48,11 @@
             "rango": 3,
             "cadencia": 3,
             "manaMaximo": 70,
-            "manaPorAtaque": 15
+            "manaPorAtaque": 15,
+            "rasgos": [
+                "Mago",
+                "Demacia"
+            ]
         },
         {
             "nombre": "Ashe",
@@ -48,7 +62,10 @@
             "rango": 3,
             "cadencia": 2,
             "manaMaximo": 80,
-            "manaPorAtaque": 10
+            "manaPorAtaque": 10,
+            "rasgos": [
+                "Tirador"
+            ]
         },
         {
             "nombre": "Ahri",
@@ -58,7 +75,11 @@
             "rango": 2,
             "cadencia": 3,
             "manaMaximo": 90,
-            "manaPorAtaque": 15
+            "manaPorAtaque": 15,
+            "rasgos": [
+                "Mago",
+                "Ionia"
+            ]
         },
         {
             "nombre": "Jinx",
@@ -68,7 +89,10 @@
             "rango": 3,
             "cadencia": 2,
             "manaMaximo": 100,
-            "manaPorAtaque": 10
+            "manaPorAtaque": 10,
+            "rasgos": [
+                "Tirador"
+            ]
         },
         {
             "nombre": "Yasuo",
@@ -78,7 +102,11 @@
             "rango": 1,
             "cadencia": 4,
             "manaMaximo": 100,
-            "manaPorAtaque": 20
+            "manaPorAtaque": 20,
+            "rasgos": [
+                "Luchador",
+                "Ionia"
+            ]
         }
     ]
 }

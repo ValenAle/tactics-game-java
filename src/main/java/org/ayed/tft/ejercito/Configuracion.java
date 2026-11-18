@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 
 import org.ayed.tda.lista.Lista;
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Estadisticas;
@@ -23,6 +24,7 @@ public class Configuracion {
     private static final String CLAVE_CAMPEONES = "campeones";
     private static final String CLAVE_COMPONENTES = "componentes";
     private static final String CLAVE_COMBINACIONES = "combinaciones";
+    private static final String CLAVE_RASGOS = "rasgos";
 
     /**
      * Carga el catálogo de campeones.
@@ -35,14 +37,23 @@ public class Configuracion {
     public static Lista<Campeon> cargarCampeones(String ruta) throws IOException {
         Lista<Campeon> campeones = new Lista<Campeon>();
         JSONArray arreglo = leerArreglo(ruta, CLAVE_CAMPEONES);
-        JSONObject c;
+        JSONObject campeonJson;
         Estadisticas base;
+        VectorDinamico<String> rasgos;
+        JSONArray arregloRasgos;
 
         for (int i = 0; i < arreglo.length(); i++) {
             try {
-                c = arreglo.getJSONObject(i);
-                base = new Estadisticas(c.getInt("vida"), c.getInt("danio"), c.getInt("rango"), c.getInt("cadencia"), c.getInt("manaMaximo"), c.getInt("manaPorAtaque"));
-                campeones.agregar(new Campeon(c.getString("nombre"), Rareza.valueOf(c.getString("rareza").toUpperCase()), base));
+                campeonJson = arreglo.getJSONObject(i);
+                base = new Estadisticas(campeonJson.getInt("vida"), campeonJson.getInt("danio"), campeonJson.getInt("rango"), campeonJson.getInt("cadencia"), campeonJson.getInt("manaMaximo"), campeonJson.getInt("manaPorAtaque"));
+                arregloRasgos = campeonJson.getJSONArray("rasgos");
+                rasgos = new VectorDinamico<String>();
+
+                for (int j = 0; j < arregloRasgos.length(); j++) {
+                    rasgos.agregar(arregloRasgos.getString(j));
+                }
+
+                campeones.agregar(new Campeon(campeonJson.getString("nombre"), Rareza.valueOf(campeonJson.getString("rareza").toUpperCase()), base, rasgos));
             } catch (JSONException | IllegalArgumentException e) {
                 throw new IllegalArgumentException("Campeón #" + (i + 1) + " inválido: " + e.getMessage());
             }
@@ -61,17 +72,41 @@ public class Configuracion {
     public static Lista<Componente> cargarComponentes(String ruta) throws IOException {
         Lista<Componente> componentes = new Lista<Componente>();
         JSONArray arreglo = leerArreglo(ruta, CLAVE_COMPONENTES);
-        JSONObject c;
+        JSONObject componenteJson;
 
         for (int i = 0; i < arreglo.length(); i++) {
             try {
-                c = arreglo.getJSONObject(i);
-                componentes.agregar(new Componente(c.getString("nombre"), Estadistica.valueOf(c.getString("estadistica").toUpperCase()), c.getInt("bonificacion")));
+                componenteJson = arreglo.getJSONObject(i);
+                componentes.agregar(new Componente(componenteJson.getString("nombre"), Estadistica.valueOf(componenteJson.getString("estadistica").toUpperCase()), componenteJson.getInt("bonificacion")));
             } catch (JSONException | IllegalArgumentException e) {
                 throw new IllegalArgumentException("Componente #" + (i + 1) + " inválido: " + e.getMessage());
             }
         }
         return componentes;
+    }
+
+    /**
+     * Carga los rasgos desde un archivo JSON.
+     *
+     * @param ruta Ruta del archivo. No puede ser nula.
+     * @return una lista con los rasgos definidos en el archivo.
+     * @throws IOException              si no se puede leer el archivo.
+     * @throws IllegalArgumentException si el JSON o algún rasgo es inválido.
+     */
+    public static Lista<Rasgos> cargarRasgos(String ruta) throws IOException {
+        Lista<Rasgos> listaRasgos = new Lista<Rasgos>();
+        JSONArray arreglo = leerArreglo(ruta, CLAVE_RASGOS);
+        JSONObject rasgoJson;
+
+        for (int i = 0; i < arreglo.length(); i++) {
+            try {
+                rasgoJson = arreglo.getJSONObject(i);
+                listaRasgos.agregar(new Rasgos(rasgoJson.getString("nombre"), rasgoJson.getInt("minimo"), Estadistica.valueOf(rasgoJson.getString("estadistica").toUpperCase()), rasgoJson.getInt("bonificacion")));
+            } catch (JSONException | IllegalArgumentException e) {
+                throw new IllegalArgumentException("Rasgo #" + (i + 1) + " inválido: " + e.getMessage());
+            }
+        }
+        return listaRasgos;
     }
 
     /**
@@ -88,12 +123,12 @@ public class Configuracion {
         throws IOException {
         Combinador combinador = new Combinador();
         JSONArray arreglo = leerArreglo(ruta, CLAVE_COMBINACIONES);
-        JSONObject c;
+        JSONObject combinacionJson;
 
         for (int i = 0; i < arreglo.length(); i++) {
             try {
-                c = arreglo.getJSONObject(i);
-                combinador.agregar(buscarComponente(componentes, c.getString("primero")), buscarComponente(componentes, c.getString("segundo")), c.getString("resultado"));
+                combinacionJson = arreglo.getJSONObject(i);
+                combinador.agregar(buscarComponente(componentes, combinacionJson.getString("primero")), buscarComponente(componentes, combinacionJson.getString("segundo")), combinacionJson.getString("resultado"));
             } catch (JSONException | IllegalArgumentException e) {
                 throw new IllegalArgumentException("Combinación #" + (i + 1) + " inválida: " + e.getMessage());
             }

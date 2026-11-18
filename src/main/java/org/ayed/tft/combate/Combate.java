@@ -208,7 +208,7 @@ public class Combate {
         if (camino.tamanio() >= 2) {
             siguiente = camino.dato(1);
             this.tablero.mover(origen.obtenerFila(), origen.obtenerColumna(), siguiente.obtenerFila(), siguiente.obtenerColumna());
-            this.eventos.agregar("[" + equipo + "] " + campeon.obtenerNombre() + " se mueve a (" + siguiente.obtenerFila() + ", " + siguiente.obtenerColumna() + ")");
+            this.eventos.agregar(equipo + campeon.obtenerNombre() + " se mueve a (" + siguiente.obtenerFila() + ", " + siguiente.obtenerColumna() + ")");
         }
     }
 

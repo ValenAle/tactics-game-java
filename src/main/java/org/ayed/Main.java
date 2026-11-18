@@ -18,9 +18,9 @@ import org.ayed.tft.tienda.Tienda;
 
 public class Main {
 
-    private static final String RUTA_CAMPEONES = "src/main/java/org/ayed/tft/ejercito/Campeones.json";
-    private static final String RUTA_COMPONENTE = "src/main/java/org/ayed/tft/ejercito/Componentes.json";
-    private static final String RUTA_COMBINACION = "src/main/java/org/ayed/tft/ejercito/Combinaciones.json";
+    private static final String RUTA_CAMPEONES = "src/main/java/org/ayed/tft/json/Campeones.json";
+    private static final String RUTA_COMPONENTE = "src/main/java/org/ayed/tft/json/Componentes.json";
+    private static final String RUTA_COMBINACION = "src/main/java/org/ayed/tft/json/Combinaciones.json";
     private static final long SEMILLA = 48925L;
     private static final int ORO_INICIAL = 30;
     private static final int CAPACIDAD_BANCO = 9;
