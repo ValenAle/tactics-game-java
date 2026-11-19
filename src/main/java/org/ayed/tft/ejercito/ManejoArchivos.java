@@ -356,6 +356,7 @@ public class ManejoArchivos {
             int oroGuardado = json.getInt("oro");
             ejercito.agregarOro(oroGuardado);
             int nivelGuardado = json.getInt("nivel");
+            
             for(int i = 1; i < nivelGuardado; i++) {
                 ejercito.subirNivel();
             }
@@ -376,56 +377,6 @@ public class ManejoArchivos {
 
         } catch (IOException e) {
             throw new ArchivoNoExistenteException("El archivo no existe o no pudo ser leido.");
-        }
-    }
-
-        /**
-     * Guarda el número de ronda en el archivo JSON de la partida.
-     *
-     * @param ruta  Ruta del archivo.
-     * @param ronda Número de ronda a guardar.
-     */
-    public static void guardarRonda(String ruta, int ronda) {
-        String contenido;
-        JSONObject json;
-        BufferedWriter escritor;
-        try {
-            contenido = Files.readString(Paths.get(ruta));
-            json = new JSONObject(contenido);
-            json.put("ronda", ronda);
-            escritor = new BufferedWriter(new FileWriter(ruta));
-            try {
-                escritor.write(json.toString(ESPACIOS_JSON));
-            } finally {
-                escritor.close();
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Error al guardar la ronda: " + e.getMessage());
-        }
-    }
-
-        /**
-     * Guarda el número de ronda en el archivo JSON de la partida.
-     *
-     * @param ruta  Ruta del archivo.
-     * @param ronda Número de ronda a guardar.
-     */
-    public static void guardarRonda(String ruta, int ronda) {
-        String contenido;
-        JSONObject json;
-        BufferedWriter escritor;
-        try {
-            contenido = Files.readString(Paths.get(ruta));
-            json = new JSONObject(contenido);
-            json.put("ronda", ronda);
-            escritor = new BufferedWriter(new FileWriter(ruta));
-            try {
-                escritor.write(json.toString(ESPACIOS_JSON));
-            } finally {
-                escritor.close();
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Error al guardar la ronda: " + e.getMessage());
         }
     }
 
@@ -459,11 +410,12 @@ public class ManejoArchivos {
      * @return el número de ronda leído o el valor por defecto.
      */
     public static int cargarRonda(String ruta, int valorPorDefecto) {
+        int ronda;
         try {
             String contenido = Files.readString(Paths.get(ruta));
             JSONObject json = new JSONObject(contenido);
             if (json.has("ronda")) {
-                int ronda = json.getInt("ronda");
+                ronda = json.getInt("ronda");
             } else {
                 ronda = valorPorDefecto;
             }

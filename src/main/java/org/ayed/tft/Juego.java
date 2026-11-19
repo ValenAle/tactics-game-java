@@ -25,7 +25,7 @@ import org.ayed.tft.ejercito.ManejoArchivos;
  */
 public class Juego {
 
-    private static final int CICLO_MS = 1000 / 60;
+    private static final int CICLO_MS = 3000;
     private static final int CICLOS_MAXIMOS = 1000;
     private static final int ORO_VICTORIA = 5;
     private static final int ORO_INICIAL = 30;
