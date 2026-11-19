@@ -13,6 +13,11 @@ import org.ayed.tft.rng.RNG;
 import org.ayed.tft.tablero.Tablero;
 import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.Tienda;
+import org.ayed.tda.lista.Lista;
+import org.ayed.tft.ejercito.Banco;
+import org.ayed.tft.ejercito.Sinergias;
+import org.ayed.tft.objeto.Componente;
+import org.ayed.tft.ejercito.ManejoArchivos;
 
 /**
  * Menú de consola del juego. Cada opción es un método; las operaciones que
@@ -23,30 +28,44 @@ public class Juego {
     private static final int CICLO_MS = 1000 / 60;
     private static final int CICLOS_MAXIMOS = 1000;
     private static final int ORO_VICTORIA = 5;
-    private static final String[] ENEMIGOS = {"Garen", "Ashe"};
-    private static final int[][] POSICIONES_ENEMIGOS = {{0, 2}, {1, 4}};
+    private static final int ORO_INICIAL = 30;
+    private static final int CAPACIDAD_BANCO = 9;
+    private static final int FILAS_TABLERO = 8;
+    private static final int COLUMNAS_TABLERO = 8;
+    private static final int RONDA_FINAL = 10;
+    private static final int NIVEL_MAXIMO = 10;
+    private static final String[] ENEMIGOS = {"Garen", "Ashe", "Annie", "Darius", "Lux", "Jinx", "Yasuo", "Zed", "Ahri", "Shen"};
 
     private Scanner entrada;
     private Ejercito ejercito;
     private Catalogo catalogo;
+    private Lista<Componente> componentes;
     private Combinador combinador;
+    private Sinergias sinergias;
     private RNG rng;
+    private int ronda;
 
     /**
-     * Crea el juego por consola con el ejército, el catálogo, el combinador
-     * de objetos y el generador aleatorio indicados.
+     * Crea el juego por consola e inicia el ejército inicial en la ronda 1.
      *
-     * @param ejercito ejército cuyo estado modificará el juego.
-     * @param catalogo catálogo de campeones disponible.
-     * @param combinador combinador de componentes.
-     * @param rng generador de números aleatorios utilizado durante la partida.
+     * @param catalogo    catálogo de campeones disponible.
+     * @param componentes lista de componentes iniciales.
+     * @param combinador  combinador de componentes.
+     * @param sinergias   evaluador de sinergias del ejército.
+     * @param rng         generador de números aleatorios.
      */
-    public Juego(Ejercito ejercito, Catalogo catalogo, Combinador combinador, RNG rng) {
+    public Juego(Catalogo catalogo, Lista<Componente> componentes, Combinador combinador, Sinergias sinergias, RNG rng) {
+        if (catalogo == null || componentes == null || combinador == null || sinergias == null || rng == null) {
+            throw new IllegalArgumentException("Ningún argumento puede ser nulo.");
+        }
+
         this.entrada = new Scanner(System.in);
-        this.ejercito = ejercito;
         this.catalogo = catalogo;
+        this.componentes = new Lista<>(componentes);
         this.combinador = combinador;
+        this.sinergias = sinergias;
         this.rng = rng;
+        reiniciarPartida();
     }
 
     /**
@@ -67,6 +86,7 @@ public class Juego {
                     case "refrescar" -> refrescar();
                     case "desplegar" -> desplegar();
                     case "replegar" -> replegar();
+                    case "sinergias" -> mostrarSinergias();
                     case "equipar" -> equipar(); 
                     case "combinar" -> combinar();
                     case "combatir" -> combatir();
@@ -79,10 +99,32 @@ public class Juego {
                 System.out.println("Error: " + e.getMessage());
             }
         }
-        System.out.println("\n--- JUEGO TERMINADO ---\nOro final: " + ejercito.obtenerOro());
+        if (this.ronda > RONDA_FINAL) {
+            System.out.println("\nHas completado las 10 rondas y ganado la partida.");
+        }
+        System.out.println("\n--- JUEGO TERMINADO ---\nOro final: " + this.ejercito.obtenerOro());
         entrada.close();
     }
 
+    /**
+     * Crea un ejército nuevo desde la ronda 1 con su tienda, banco, tablero,
+     * el oro inicial y los componentes cargados en el inventario.
+     */
+    private void reiniciarPartida() {
+        Tienda tienda = new Tienda(this.catalogo, this.rng);
+        Banco banco = new Banco(CAPACIDAD_BANCO);
+        Tablero tablero = new Tablero(FILAS_TABLERO, COLUMNAS_TABLERO);
+
+        this.ejercito = new Ejercito(tienda, banco, tablero);
+        this.ejercito.agregarOro(ORO_INICIAL);
+
+        for (int i = 0; i < this.componentes.tamanio(); i++) {
+            this.ejercito.agregarObjeto(this.componentes.dato(i));
+        }
+        this.ronda = 1;
+    }
+
+    
     /**
      * Muestra por consola el oro, nivel y opciones disponibles.
      */
@@ -94,6 +136,7 @@ public class Juego {
                 + "  - refrescar\n"
                 + "  - desplegar\n"
                 + "  - replegar\n"
+                + "  - sinergias\n"
                 + "  - equipar\n"
                 + "  - combinar\n"
                 + "  - combatir\n"
@@ -139,11 +182,19 @@ public class Juego {
      * Muestra los campeones alojados en el banco del jugador.
      */
     private void listarBanco() {
-        Campeon c;
+        Campeon campeonesBanco;
         for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
-            c = ejercito.obtenerDelBanco(i);
-            System.out.println("  " + i + ": " + (c != null ? c.obtenerNombre() : "[Vacio]"));
+            campeonesBanco = ejercito.obtenerDelBanco(i);
+            System.out.println("  " + i + ": " + (campeonesBanco != null ? campeonesBanco.obtenerNombre() : "[Vacio]"));
         }
+    }
+
+    /**
+     * Muestra las sinergias activas y presentes según los campeones desplegados en el tablero.
+     */
+    private void mostrarSinergias() {
+        Lista<Campeon> aliados = obtenerAliados(this.ejercito.obtenerTablero());
+        VisualCombate.imprimirSinergias(this.sinergias.calcular(aliados));
     }
 
     /**
@@ -252,7 +303,9 @@ public class Juego {
      */
     private void guardar() {
         System.out.print("Nombre del archivo: ");
-        ejercito.guardar(entrada.nextLine().trim());
+        String ruta = entrada.nextLine().trim();
+        ejercito.guardar(ruta);
+        ManejoArchivos.guardarRonda(ruta, this.ronda);
         System.out.println("Juego guardado correctamente.");
     }
 
@@ -261,24 +314,32 @@ public class Juego {
      */
     private void cargar() {
         System.out.print("Nombre del archivo: ");
-        this.ejercito = Ejercito.cargar(entrada.nextLine().trim(), catalogo, rng);
-        System.out.println("Juego cargado correctamente.");
+        String ruta = entrada.nextLine().trim();
+        this.ejercito = Ejercito.cargar(ruta, this.catalogo, this.rng);
+        this.ronda = ManejoArchivos.cargarRonda(ruta, this.ejercito.obtenerNivel());
+        System.out.println("Juego cargado correctamente (Ronda: " + this.ronda + ").");
     }
 
     /**
      * Prepara el tablero, simula la ronda de combate e informa el resultado.
      */
     private void combatir() {
-        Tablero tablero = ejercito.obtenerTablero();
+        Tablero tablero = this.ejercito.obtenerTablero();
         if (!hayCampeonesEnMitad(tablero, tablero.obtenerFilas() / 2, tablero.obtenerFilas())) {
             System.out.println("Error: despliega al menos un campeon antes de combatir.");
             return;
         }
+
+        Lista<Campeon> aliados = obtenerAliados(tablero);
+        this.sinergias.aplicar(aliados);
+        VisualCombate.imprimirSinergias(this.sinergias.calcular(aliados));
         colocarEnemigos(tablero);
+
         try {
-            Combate combate = new Combate(tablero, rng, CICLOS_MAXIMOS);
+            Combate combate = new Combate(tablero, this.rng, CICLOS_MAXIMOS);
             System.out.println("=========== ESTADO INICIAL ===========");
             VisualCombate.imprimirTablero(tablero);
+
             while (combate.obtenerResultado() == Resultado.EN_CURSO) {
                 combate.avanzar();
                 if (!combate.obtenerEventos().vacio()) {
@@ -286,13 +347,13 @@ public class Juego {
                 }
                 pausar(CICLO_MS);
             }
+
             Resultado resultado = combate.obtenerResultado();
             VisualCombate.imprimirResultado(resultado);
-            if (resultado == Resultado.GANAN_ALIADOS) {
-                ejercito.agregarOro(ORO_VICTORIA);
-            }
+            resolverRonda(resultado);
         } finally {
             retirarEnemigos(tablero);
+            this.sinergias.quitar(aliados);
             reiniciarAliados(tablero);
         }
     }
@@ -317,15 +378,64 @@ public class Juego {
     }
 
     /**
+     * Recorre la mitad inferior del tablero y devuelve todos los campeones aliados desplegados.
+     *
+     * @param tablero Tablero a consultar.
+     * @return Lista con los campeones aliados presentes.
+     */
+    private Lista<Campeon> obtenerAliados(Tablero tablero) {
+        Campeon campeon;
+        Lista<Campeon> aliados = new Lista<Campeon>();
+        int mitad = tablero.obtenerFilas() / 2;
+        for (int i = mitad; i < tablero.obtenerFilas(); i++) {
+            for (int j = 0; j < tablero.obtenerColumnas(); j++) {
+                campeon = tablero.obtener(i, j);
+                if (campeon != null) {
+                    aliados.agregar(campeon);
+                }
+            }
+        }
+        return aliados;
+    }
+
+    /**
      * Crea y coloca en el tablero los campeones enemigos definidos para el juego.
      *
      * @param tablero tablero donde se ubicarán los enemigos.
      */
     private void colocarEnemigos(Tablero tablero) {
         Campeon enemigo;
-        for (int i = 0; i < ENEMIGOS.length; i++) {
-            enemigo = new Campeon(catalogo.obtener(ENEMIGOS[i]));
-            tablero.colocar(POSICIONES_ENEMIGOS[i][0], POSICIONES_ENEMIGOS[i][1], enemigo);
+        String nombre;
+        int columna;
+        int fila;
+
+        for (int i = 0; i < this.ronda; i++) {
+            nombre = ENEMIGOS[i % ENEMIGOS.length];
+            fila = i / tablero.obtenerColumnas();
+            columna = i % tablero.obtenerColumnas();
+
+            enemigo = new Campeon(catalogo.obtener(nombre));
+            tablero.colocar(fila, columna, enemigo);
+        }
+    }
+
+    /**
+     * Resuelve las consecuencias del combate según el resultado obtenido:
+     *
+     * @param resultado Resultado final del combate.
+     */
+    private void resolverRonda(Resultado resultado) {
+        if (resultado == Resultado.GANAN_ALIADOS) {
+            this.ejercito.agregarOro(ORO_VICTORIA);
+            if (this.ejercito.obtenerNivel() < NIVEL_MAXIMO) {
+                this.ejercito.subirNivel();
+            }
+            this.ronda++;
+        } else if (resultado == Resultado.EMPATE) {
+            this.ronda++;
+        } else if (resultado == Resultado.GANAN_ENEMIGOS) {
+            System.out.println("\n--- DERROTA: El ejército fue destruido. Reiniciando partida... ---");
+            reiniciarPartida();
         }
     }
 

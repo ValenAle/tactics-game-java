@@ -4,6 +4,7 @@ import org.ayed.tda.lista.Lista;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.tablero.Tablero;
+import org.ayed.tft.ejercito.EstadoRasgo;
 
 /**
  * Muestra el estado de un combate por consola.
@@ -183,4 +184,34 @@ public class VisualCombate {
         }
     }
 
+    /**
+     * Imprime por consola la lista de sinergias y su estado de activación.
+     *
+     * @param sinergias Lista con el estado de cada rasgo.
+     */
+    public static void imprimirSinergias(Lista<EstadoRasgo> sinergias) {
+        EstadoRasgo estado;
+        int cantidad;
+        int minimo;
+        String nombre;
+        String textoActivo;
+        System.out.println("SINERGIAS");
+        if (sinergias != null && !sinergias.vacio()) {
+            for (int i = 0; i < sinergias.tamanio(); i++) {
+                estado = sinergias.dato(i);
+                cantidad = estado.obtenerCantidad();
+                minimo = estado.obtenerRasgo().obtenerMinimo();
+                nombre = estado.obtenerRasgo().obtenerNombre();
+                if (estado.activo()) {
+                    textoActivo = " (activo)";
+                } else {
+                    textoActivo = "";
+                }
+                System.out.println("  " + cantidad + "/" + minimo + " " + nombre + textoActivo);
+            }
+        } else {
+            System.out.println("  (Sin sinergias)");
+        }
+        System.out.println();
+    }
 }

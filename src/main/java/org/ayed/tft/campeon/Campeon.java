@@ -24,6 +24,7 @@ public class Campeon {
     private int vidaActual;
     private VectorEstatico<Objeto> objetos;
     private VectorDinamico<String> rasgos;
+    private final int[] bonificacionesRasgos = new int[Estadistica.values().length];
     private static final int MAX_OBJETOS = 3;
     private static final int MAX_ESTRELLAS = 3;
     private static final int ESTRELLA_INICIO = 1;
@@ -172,6 +173,9 @@ public class Campeon {
                 valor += objetos.obtener(i).obtenerBonificacion(estadistica);
             }
         }
+
+        valor += this.bonificacionesRasgos[estadistica.ordinal()];
+
         return valor;
     }
 
@@ -270,6 +274,30 @@ public class Campeon {
             throw new PosicionInvalidaException("La posicion esta fuera del rango");
         }
         return this.rasgos.obtener(indice);
+    }
+
+    /**
+     * Suma una bonificación a una estadística.
+     * 
+     * @param estadistica Estadística a la que se le suma la bonificación.
+     *                    No puede ser nula.
+     * @param bonificacion Bonificación a sumar.
+     * @throws IllegalArgumentException si la estadística es nula.
+     */
+    public void agregarBonificacionRasgo(Estadistica estadistica, int bonificacion) {
+        if (estadistica == null) {
+            throw new IllegalArgumentException("La estadística no puede ser nula.");
+        }
+        this.bonificacionesRasgos[estadistica.ordinal()] += bonificacion;
+    }
+
+    /**
+     * Quita todas las bonificaciones que le otorga los rasgos al campeón.
+     */
+    public void quitarBonificacionesRasgos() {
+        for (int i = 0; i < this.bonificacionesRasgos.length; i++) {
+            this.bonificacionesRasgos[i] = 0;
+        }
     }
 
     /**
