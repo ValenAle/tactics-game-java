@@ -48,7 +48,7 @@ public class Diccionario<C, V> {
      * @return el índice de la clave.
      */
     private int obtenerIndice(C clave) {
-        return Math.floorMod(hashear(clave), tamanioTabla);
+        return hashear(clave) % tamanioTabla;
     }
 
     /**

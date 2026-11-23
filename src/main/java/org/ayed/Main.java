@@ -6,7 +6,6 @@ import org.ayed.tda.lista.Lista;
 import org.ayed.tft.Juego;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.ejercito.Configuracion;
-import org.ayed.tft.ejercito.Rasgos;
 import org.ayed.tft.ejercito.Sinergias;
 import org.ayed.tft.objeto.Combinador;
 import org.ayed.tft.objeto.Componente;
@@ -19,12 +18,7 @@ public class Main {
     private static final String RUTA_CAMPEONES = "src/main/java/org/ayed/tft/json/Campeones.json";
     private static final String RUTA_COMPONENTE = "src/main/java/org/ayed/tft/json/Componentes.json";
     private static final String RUTA_COMBINACION = "src/main/java/org/ayed/tft/json/Combinaciones.json";
-    private static final String RUTA_RASGOS = "src/main/java/org/ayed/tft/json/Rasgos.json";
     private static final long SEMILLA = 48925L;
-    private static final int ORO_INICIAL = 30;
-    private static final int CAPACIDAD_BANCO = 9;
-    private static final int FILAS_TABLERO = 8;
-    private static final int COLUMNAS_TABLERO = 8;
 
     public static void main(String[] args) {
         try {
@@ -35,8 +29,7 @@ public class Main {
             }
             Lista<Componente> componentes = Configuracion.cargarComponentes(RUTA_COMPONENTE);
             Combinador combinador = Configuracion.cargarCombinaciones(RUTA_COMBINACION, componentes);
-            Lista<Rasgos> rasgos = Configuracion.cargarRasgos(RUTA_RASGOS);
-            Sinergias sinergias = new Sinergias(rasgos);
+            Sinergias sinergias = new Sinergias();
 
             RNG rng = new RNGConSemilla(SEMILLA);
            

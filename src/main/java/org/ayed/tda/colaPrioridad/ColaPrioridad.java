@@ -48,10 +48,12 @@ public class ColaPrioridad<T> {
     private void heapificarHaciaArriba() {
         int posicionActual = tamanio() - 1;
         boolean enOrden = false;
+        int nodoPadre;
+        int comparacion;
 
         while (posicionActual > 0 && !enOrden) { 
-            int nodoPadre = (posicionActual - 1) / 2;
-            int comparacion = this.comparador.comparar(this.datos.obtener(posicionActual), this.datos.obtener(nodoPadre));
+            nodoPadre = (posicionActual - 1) / 2;
+            comparacion = this.comparador.comparar(this.datos.obtener(posicionActual), this.datos.obtener(nodoPadre));
             if (comparacion > 0) {
                 T intercambioPosicionActual = this.datos.obtener(posicionActual);
                 T intercambioNodoPadre = this.datos.obtener(nodoPadre);

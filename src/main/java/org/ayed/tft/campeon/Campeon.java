@@ -23,7 +23,7 @@ public class Campeon {
     private int mana;
     private int vidaActual;
     private VectorEstatico<Objeto> objetos;
-    private VectorDinamico<String> rasgos;
+    private VectorDinamico<Rasgo> rasgos;
     private final int[] bonificacionesRasgos = new int[Estadistica.values().length];
     private static final int MAX_OBJETOS = 3;
     private static final int MAX_ESTRELLAS = 3;
@@ -51,7 +51,7 @@ public class Campeon {
      *                                  estadísticas son nulas.
      */
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
-        this(nombre, rareza, base, new VectorDinamico<String>());
+        this(nombre, rareza, base, new VectorDinamico<Rasgo>());
     }
 
     /**
@@ -75,10 +75,10 @@ public class Campeon {
         this.mana = MANA_INICIO;
         this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
         this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
-        this.rasgos = new VectorDinamico<String>(campeon.rasgos);
+        this.rasgos = new VectorDinamico<Rasgo>(campeon.rasgos);
     }
 
-    public Campeon(String nombre, Rareza rareza, Estadisticas base, VectorDinamico<String> rasgos) {
+    public Campeon(String nombre, Rareza rareza, Estadisticas base, VectorDinamico<Rasgo> rasgos) {
         if (nombre == null || nombre.isEmpty()) {
             throw new IllegalArgumentException("El nombre no puede ser nulo ni vacio.");
         }
@@ -99,7 +99,7 @@ public class Campeon {
         this.mana = MANA_INICIO;
         this.vidaActual = base.obtenerValor(Estadistica.VIDA);
         this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
-        this.rasgos = new VectorDinamico<String>(rasgos);
+        this.rasgos = new VectorDinamico<Rasgo>(rasgos);
     }
 
     /**
@@ -264,15 +264,11 @@ public class Campeon {
     /**
      * Obtiene el nombre del rasgo en la posición indicada.
      *
-     * @param indice Posición del ragos.
+     * @param indice Posición del rasgos.
      *               Debe estar entre 0 y obtenerCantidadRasgos() - 1.
      * @return el nombre del rasgo en esa posición.
-     * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
-    public String obtenerRasgo(int indice) {
-        if (indice < 0 || indice >= obtenerCantidadRasgos()){
-            throw new PosicionInvalidaException("La posicion esta fuera del rango");
-        }
+    public Rasgo obtenerRasgo(int indice) {
         return this.rasgos.obtener(indice);
     }
 

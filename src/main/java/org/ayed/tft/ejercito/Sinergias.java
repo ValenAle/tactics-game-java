@@ -4,6 +4,7 @@ import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tft.campeon.Campeon;
+import org.ayed.tft.campeon.Rasgo;
 import org.ayed.tft.ejercito.EstadoRasgo;
 import org.ayed.tda.colaPrioridad.ColaPrioridad;
 
@@ -14,38 +15,23 @@ import org.ayed.tda.colaPrioridad.ColaPrioridad;
  * resultados en una cola de prioridad.
  */
 public class Sinergias {
-    private final Lista<Rasgos> rasgos;
-
-    /**
-     * Contructor de Sinergias.
-     * 
-     * @param rasgos Lista de todos los rasgos disponibles en el juego.
-     *               No puede ser nula.
-     * @throws IllegalArgumentException si la lista de rasgos es nula.
-     */
-    public Sinergias(Lista<Rasgos> rasgos) {
-        if (rasgos == null) {
-            throw new IllegalArgumentException("Los rasgos no pueden ser nulos.");
-        }
-
-        this.rasgos = new Lista<>(rasgos);
-    }
 
     /**
      * Cuenta cuántos campeones distintos poseen el rasgo indicado. Dos
      * campeones con el mismo nombre se cuentan como uno solo.
      * 
-     * @param rasgo Rasgo a consultar.
+     * @param rasgos Rasgo a consultar.
      * @param campeones Lista de campeones a evaluar.
      * @return cantidad de campeones únicos que poseen el rasgo.
      */
-    private int contarDistintos(Rasgos rasgo, Lista<Campeon> campeones) {
+    private int contarDistintos(Rasgo rasgos, Lista<Campeon> campeones) {
         Conjunto<String> nombres = new Conjunto<>(Math.max(1, campeones.tamanio()));
         Iterador<Campeon> iterador = campeones.iterador();
+        Campeon campeon;
 
         while (iterador.haySiguiente()) {
-            Campeon campeon = iterador.dato();
-            if (tieneRasgo(campeon, rasgo.obtenerNombre())) {
+            campeon = iterador.dato();
+            if (tieneRasgo(campeon, rasgos)) {
                 nombres.agregar(campeon.obtenerNombre());
             }
             iterador.siguiente();
@@ -61,12 +47,12 @@ public class Sinergias {
      * @param nombreRasgo Nombre del rasgo buscado.
      * @return true si el campeón posee el rasgo, false en caso contrario.
      */
-    private boolean tieneRasgo(Campeon campeon, String nombreRasgo) {
+    private boolean tieneRasgo(Campeon campeon, Rasgo rasgos) {
         boolean encontrado = false;
         int i = 0;
 
         while (i < campeon.obtenerCantidadRasgos() && !encontrado) {
-            if (campeon.obtenerRasgo(i).equals(nombreRasgo)) {
+            if (campeon.obtenerRasgo(i) == rasgos) {
                 encontrado = true;
             }
             i++;
@@ -86,21 +72,20 @@ public class Sinergias {
         if (campeones == null) {
             throw new IllegalArgumentException("Los campeones no pueden ser nulos.");
         }
-
-        Iterador<Rasgos> iterador = this.rasgos.iterador();        
+       
         Lista<EstadoRasgo> resultado = new Lista<EstadoRasgo>();
         ColaPrioridad<EstadoRasgo> cola = new ColaPrioridad<>(new ComparadorRasgos());
+        Rasgo[] todosLosRasgos = Rasgo.values();
         int contador;
-        Rasgos rasgo;
+        Rasgo rasgos;
 
-        while (iterador.haySiguiente()) {
-            rasgo = iterador.dato();
-            contador = contarDistintos(rasgo, campeones);
+        for (int i = 0; i < todosLosRasgos.length; i++) {
+            rasgos = todosLosRasgos[i];
+            contador = contarDistintos(rasgos, campeones);
 
             if (contador > 0) {
-                cola.agregar(new EstadoRasgo(rasgo, contador)); 
+                cola.agregar(new EstadoRasgo(rasgos, contador));
             }
-            iterador.siguiente();
         }
 
         while (!cola.vacio()) {
@@ -144,14 +129,14 @@ public class Sinergias {
         Iterador<EstadoRasgo> iteradorEstados = rasgosActivos.iterador();
         EstadoRasgo estado;
         Iterador<Campeon> iteradorCampeones = campeones.iterador();
-        Rasgos rasgo;
+        Rasgo rasgos;
 
         while(iteradorEstados.haySiguiente()) {
             estado = iteradorEstados.dato();
             if (estado.activo()) {
-                rasgo = estado.obtenerRasgo();
+                rasgos = estado.obtenerRasgo();
                 while (iteradorCampeones.haySiguiente()) {
-                    iteradorCampeones.dato().agregarBonificacionRasgo(rasgo.obtenerEstadistica(), rasgo.obtenerBonificacion());
+                    iteradorCampeones.dato().agregarBonificacionRasgo(rasgos.obtenerEstadistica(), rasgos.obtenerBonificacion());
                     iteradorCampeones.siguiente();
                 }
             }

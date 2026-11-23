@@ -193,6 +193,7 @@ public class VisualCombate {
         EstadoRasgo estado;
         int cantidad;
         int minimo;
+        String nombreRasgo;
         String nombre;
         String textoActivo;
         System.out.println("SINERGIAS");
@@ -201,7 +202,8 @@ public class VisualCombate {
                 estado = sinergias.dato(i);
                 cantidad = estado.obtenerCantidad();
                 minimo = estado.obtenerRasgo().obtenerMinimo();
-                nombre = estado.obtenerRasgo().obtenerNombre();
+                nombreRasgo = estado.obtenerRasgo().name();
+                nombre = nombreRasgo.charAt(0) + nombreRasgo.substring(1).toLowerCase();
                 if (estado.activo()) {
                     textoActivo = " (activo)";
                 } else {

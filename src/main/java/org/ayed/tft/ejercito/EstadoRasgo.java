@@ -1,23 +1,24 @@
 package org.ayed.tft.ejercito;
 
+import org.ayed.tft.campeon.Rasgo;
 
 public class EstadoRasgo {  
-    private final Rasgos rasgo;
+    private final Rasgo rasgos;
     private final int cantidad;
     
-    public EstadoRasgo(Rasgos rasgo, int cantidad) {
-        if (rasgo == null) {
+    public EstadoRasgo(Rasgo rasgos, int cantidad) {
+        if (rasgos == null) {
             throw new IllegalArgumentException("El rasgo no puede ser nulo.");
         }
         if (cantidad < 0) {
             throw new IllegalArgumentException("La cantidad debe ser no negativa.");
         }
-        this.rasgo = rasgo;
+        this.rasgos = rasgos;
         this.cantidad = cantidad;
     }
 
-    public Rasgos obtenerRasgo() {
-        return this.rasgo;
+    public Rasgo obtenerRasgo() {
+        return this.rasgos;
     }
 
     public int obtenerCantidad() {
@@ -25,6 +26,6 @@ public class EstadoRasgo {
     }
     
     public boolean activo() {
-        return this.cantidad >= this.rasgo.obtenerMinimo();
+        return this.cantidad >= this.rasgos.obtenerMinimo();
     }
 }

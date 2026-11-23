@@ -11,7 +11,7 @@
             "manaPorAtaque": 10,
             "rasgos": [
                 "Luchador",
-                "Demacia"
+                "Inventor"
             ]
         },
         {
@@ -51,7 +51,7 @@
             "manaPorAtaque": 15,
             "rasgos": [
                 "Mago",
-                "Demacia"
+                "Inventor"
             ]
         },
         {
@@ -64,7 +64,7 @@
             "manaMaximo": 80,
             "manaPorAtaque": 10,
             "rasgos": [
-                "Tirador"
+                "Arquero"
             ]
         },
         {
@@ -78,7 +78,7 @@
             "manaPorAtaque": 15,
             "rasgos": [
                 "Mago",
-                "Ionia"
+                "Cazador"
             ]
         },
         {
@@ -91,7 +91,7 @@
             "manaMaximo": 100,
             "manaPorAtaque": 10,
             "rasgos": [
-                "Tirador"
+                "Arquero"
             ]
         },
         {
@@ -105,7 +105,7 @@
             "manaPorAtaque": 20,
             "rasgos": [
                 "Luchador",
-                "Ionia"
+                "Cazador"
             ]
         }
     ]
