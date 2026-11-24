@@ -45,7 +45,7 @@ public class Catalogo {
                 actualizado = true;
             } else {
                 i++;
-            } 
+            }
         }
 
         if (!actualizado) {

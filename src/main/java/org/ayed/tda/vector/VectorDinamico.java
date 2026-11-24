@@ -67,11 +67,11 @@ public class VectorDinamico<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
+        int nuevaCapacidad;
         if (cantidadElementos < capacidad()){
             this.datos[this.cantidadElementos] = dato;
             this.cantidadElementos++;
         }else {
-            int nuevaCapacidad;
             if (capacidad() == 0){
                 nuevaCapacidad = 1;
             } else {
@@ -105,7 +105,7 @@ public class VectorDinamico<T> {
         }
         if (cantidadElementos < capacidad()){
             for (int i = cantidadElementos; i > indice; i--){
-                datos[i] = datos[i-1];
+                datos[i] = datos[i - 1];
             }
             datos[indice] = dato;
             cantidadElementos++;
@@ -168,7 +168,7 @@ public class VectorDinamico<T> {
         }
         T datoEliminado = this.datos[indice];
         for (int i = indice; i < cantidadElementos - 1; i++){
-            this.datos[i] = this.datos[i+1];
+            this.datos[i] = this.datos[i + 1];
         }
         this.datos[this.cantidadElementos - 1] = null;
         this.cantidadElementos--;

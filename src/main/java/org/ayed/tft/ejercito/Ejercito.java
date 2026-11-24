@@ -116,8 +116,10 @@ public class Ejercito {
      */
     private int contarCopiasIguales(Campeon campeon) {
         int contador = 0;
+        Campeon campeonEnBanco;
+        Campeon campeonEnTablero;
         for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
-            Campeon campeonEnBanco = this.banco.obtener(i);
+            campeonEnBanco = this.banco.obtener(i);
             if (campeonEnBanco != null) {
                 if (campeonEnBanco.obtenerNombre().equals(campeon.obtenerNombre()) && campeonEnBanco.obtenerEstrellas() == campeon.obtenerEstrellas()) {
                     contador++;
@@ -127,7 +129,7 @@ public class Ejercito {
         
         for (int fila = 0; fila < this.tablero.obtenerFilas(); fila++) {
             for (int col = 0; col < this.tablero.obtenerColumnas(); col++) {
-                Campeon campeonEnTablero = this.tablero.obtener(fila, col);
+                campeonEnTablero = this.tablero.obtener(fila, col);
                 if (campeonEnTablero != null && campeonEnTablero.obtenerNombre().equals(campeon.obtenerNombre()) && campeonEnTablero.obtenerEstrellas() == campeon.obtenerEstrellas()) {
                     contador++;
                 }
@@ -173,54 +175,50 @@ public class Ejercito {
         if (this.banco.obtenerCantidad() == obtenerCapacidadDelBanco()) {
             throw new BancoLlenoException("El banco esta lleno");
         }
-        
+
         this.oro -= costo;
         Campeon campeonComprado = this.tienda.comprar(oferta);
         this.banco.colocar(campeonComprado);
 
-        Campeon campeonBuscado = campeonComprado;            
-        while (contarCopiasIguales(campeonBuscado) >= CANTIDAD_COPIAS_NECESARIAS) {
-            VectorEstatico<Campeon> iguales = new VectorEstatico<Campeon>(CANTIDAD_COPIAS_NECESARIAS);
-            int encontrados = 0;
-            
-            for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
-              Campeon campeonEnBanco = this.banco.obtener(i);
-              if (campeonEnBanco != null) {
-                if (campeonEnBanco.obtenerNombre().equals(campeonBuscado.obtenerNombre()) && 
-                campeonEnBanco.obtenerEstrellas() == campeonBuscado.obtenerEstrellas() &&
-                encontrados < CANTIDAD_COPIAS_NECESARIAS) {
-                    iguales.asignar(encontrados, campeonEnBanco);
-                    encontrados++;
-                    this.banco.quitar(i);
-                }
-              }
-            }
-        
-            for (int fila = 0; fila < this.tablero.obtenerFilas(); fila++) {
-              for (int col = 0; col < this.tablero.obtenerColumnas(); col++) {
-                Campeon campeonEnTablero = this.tablero.obtener(fila, col);
-                if (campeonEnTablero != null && 
-                    campeonEnTablero.obtenerNombre().equals(campeonBuscado.obtenerNombre()) && 
-                    campeonEnTablero.obtenerEstrellas() == campeonBuscado.obtenerEstrellas() &&
-                    encontrados < CANTIDAD_COPIAS_NECESARIAS) {
-                    
-                    iguales.asignar(encontrados, campeonEnTablero);
-                    encontrados++;
-                    this.tablero.quitar(fila, col);
-                }
-              }
-            }
+        Campeon campeonBuscado = campeonComprado;
+        VectorEstatico<Campeon> iguales;
+        int encontrados;
+        Campeon campeonEnBanco;
+        Campeon campeonEnTablero;
+        Objeto objetoVendido;
+        Campeon nuevo;
 
-            for (int i = 0; i < iguales.tamanio(); i++) {
-                while (iguales.obtener(i).obtenerCantidadObjetos() > 0) {
-                    Objeto objetoVendido = iguales.obtener(i).desequipar(0);
-                    if (objetoVendido != null) {
-                        this.agregarObjeto(objetoVendido);
+        while (contarCopiasIguales(campeonBuscado) >= CANTIDAD_COPIAS_NECESARIAS) {
+            iguales = new VectorEstatico<Campeon>(CANTIDAD_COPIAS_NECESARIAS);
+            encontrados = 0;
+
+            for (int i = 0; i < this.banco.obtenerCapacidad(); i++) {
+                campeonEnBanco = this.banco.obtener(i);
+                if (campeonEnBanco != null) {
+                    if (campeonEnBanco.obtenerNombre().equals(campeonBuscado.obtenerNombre()) && campeonEnBanco.obtenerEstrellas() == campeonBuscado.obtenerEstrellas() && encontrados < CANTIDAD_COPIAS_NECESARIAS) {
+                        iguales.asignar(encontrados, campeonEnBanco);
+                        encontrados++;
+                        this.banco.quitar(i);
                     }
                 }
             }
 
-            Campeon nuevo = new Campeon(iguales.obtener(0));
+            for (int fila = 0; fila < this.tablero.obtenerFilas(); fila++) {
+                for (int col = 0; col < this.tablero.obtenerColumnas(); col++) {
+                    campeonEnTablero = this.tablero.obtener(fila, col);
+                    if (campeonEnTablero != null && campeonEnTablero.obtenerNombre().equals(campeonBuscado.obtenerNombre()) && campeonEnTablero.obtenerEstrellas() == campeonBuscado.obtenerEstrellas() && encontrados < CANTIDAD_COPIAS_NECESARIAS) {
+                        iguales.asignar(encontrados, campeonEnTablero);
+                        encontrados++;
+                        this.tablero.quitar(fila, col);
+                    }
+                }
+            }
+
+            for (int i = 0; i < iguales.tamanio(); i++) {
+                recuperarObjetos(iguales.obtener(i));
+            }
+
+            nuevo = new Campeon(iguales.obtener(0));
             nuevo.subirEstrella();
             this.banco.colocar(nuevo);
             campeonBuscado = nuevo;
@@ -244,12 +242,7 @@ public class Ejercito {
         }
 
         Campeon vendido = this.banco.quitar(indice);
-        while (vendido.obtenerCantidadObjetos() > 0) {
-            Objeto objetoVendido = vendido.desequipar(0);
-            if (objetoVendido != null) {
-                this.agregarObjeto(objetoVendido);
-            }
-        }
+        recuperarObjetos(vendido);
         this.tienda.devolver(vendido);
         this.oro += vendido.obtenerRareza().obtenerCosto() * vendido.obtenerEstrellas();
     }
@@ -276,14 +269,24 @@ public class Ejercito {
         }
 
         Campeon vendido = this.tablero.quitar(fila, columna);
-        while (vendido.obtenerCantidadObjetos() > 0) {
-            Objeto objetoVendido = vendido.desequipar(0);
-            if (objetoVendido != null) {
-                this.agregarObjeto(objetoVendido);
-            }
-        }
+        recuperarObjetos(vendido);
         this.tienda.devolver(vendido);
         this.oro += vendido.obtenerRareza().obtenerCosto() * vendido.obtenerEstrellas();
+    }
+
+    /**
+     * Quita todos los objetos de un campeon y los devuelve al inventario.
+     * 
+     * @param campeon Campeon cuyos objetos se van a recuperar.
+     */
+    private void recuperarObjetos(Campeon campeon) {
+        Objeto objeto;
+        while (campeon.obtenerCantidadObjetos() > 0) {
+            objeto = campeon.desequipar(0);
+            if (objeto != null) {
+                this.agregarObjeto(objeto);
+            }
+        }
     }
 
     /**
@@ -382,6 +385,10 @@ public class Ejercito {
             } else {
                 i++;
             }
+        }
+
+        if (!agregado) {
+            throw new ObjetosLlenosException("El inventario esta lleno");
         }
     }
 
@@ -585,13 +592,13 @@ public class Ejercito {
         if (indiceA == indiceB) {
             throw new IllegalArgumentException("Hay que elegir dos objetos distintos");
         }
-        Objeto a = obtenerObjeto(indiceA);
-        Objeto b = obtenerObjeto(indiceB);
-        if (!(a instanceof Componente) || !(b instanceof Componente)) {
+        Objeto objetoA = obtenerObjeto(indiceA);
+        Objeto objetoB = obtenerObjeto(indiceB);
+        if (!(objetoA instanceof Componente) || !(objetoB instanceof Componente)) {
             throw new IllegalArgumentException("Solo se pueden combinar componentes");
         }
 
-        Objeto resultado = combinador.combinar((Componente) a, (Componente) b);
+        Objeto resultado = combinador.combinar((Componente) objetoA, (Componente) objetoB);
 
         quitarDelInventario(Math.max(indiceA, indiceB));
         quitarDelInventario(Math.min(indiceA, indiceB));

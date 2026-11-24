@@ -61,12 +61,14 @@ public class Combinador {
     private String armarClave(Componente primero, Componente segundo){
         String nombre1 = primero.obtenerNombre();
         String nombre2 = segundo.obtenerNombre();
+        String temporal;
 
-        if (nombre1.compareTo(nombre2) <= 0){
-            return nombre1 + SEPARADOR + nombre2;
-        } else {
-            return nombre2 + SEPARADOR + nombre1;
+        if (nombre1.compareTo(nombre2) > 0){
+            temporal = nombre1;
+            nombre1 = nombre2;
+            nombre2 = temporal;
         }
+        return nombre2 + SEPARADOR + nombre1;
     }
 
     /**

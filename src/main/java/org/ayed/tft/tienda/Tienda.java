@@ -209,11 +209,7 @@ public class Tienda {
      * @return la cantidad de ofertas.
      */
     public int obtenerCantidadOfertas() {
-        int contadorOfertas = 0;
-        for (int i = 0; i < this.ofertas.tamanio(); i++) {
-            contadorOfertas++;
-        }
-        return contadorOfertas;
+        return this.ofertas.tamanio();
     }
 
     /**
@@ -338,9 +334,12 @@ public class Tienda {
     public VectorDinamico<String> obtenerNombresCatalogo() {
         Rareza[] rarezas = Rareza.values();
         VectorDinamico<String> nombres = new VectorDinamico<String>();
+        Rareza rareza;
+        int cantidadRareza;
+
         for (int i = 0; i < rarezas.length; i++) {
-            Rareza rareza = rarezas[i];
-            int cantidadRareza = this.catalogo.obtenerCantidad(rareza);
+            rareza = rarezas[i];
+            cantidadRareza = this.catalogo.obtenerCantidad(rareza);
         
             for (int j = 0; j < cantidadRareza; j++) {
                 nombres.agregar(this.catalogo.obtener(rareza, j).obtenerNombre());

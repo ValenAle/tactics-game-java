@@ -111,15 +111,18 @@ public class DiccionarioOrdenado<C, V> {
      */
     public V agregar(C clave, V valor) {
         V valorAnterior = null;
+        Nodo<C, V> actual;
+        boolean insertado = false;
+        int comparacion;
+
         if (vacio()) {
             this.raiz = new Nodo<>(clave, valor);
             this.cantidadDatos++;
         } else {
-            Nodo<C, V> actual = this.raiz;
-            boolean insertado = false;
+            actual = this.raiz;
 
             while (!insertado) {
-                int comparacion = this.comparador.comparar(clave, actual.clave);
+                comparacion = this.comparador.comparar(clave, actual.clave);
 
                 if (comparacion > 0) {
                     if (actual.hijoDerecho == null) {
@@ -161,19 +164,26 @@ public class DiccionarioOrdenado<C, V> {
      */
     public V eliminar(C clave) {
         V valorEliminado = null;
+        Nodo<C, V> nodoActual;
+        boolean eliminado = false;
+        int comparacion;
+        Nodo<C, V> nodoPadre;
+        Nodo<C,V> hijo;
+        Nodo<C,V> sucesor;
+        Nodo<C,V> hijoSucesor;
+        Nodo<C, V> padreSucesor;
 
         if (clave != null || this.raiz != null) {
-            Nodo<C, V> nodoActual = this.raiz;
-            boolean eliminado = false; 
+            nodoActual = this.raiz;
         
             while (nodoActual != null && !eliminado) {
-                int comparacion = this.comparador.comparar(clave, nodoActual.clave);
+                comparacion = this.comparador.comparar(clave, nodoActual.clave);
 
                 if (comparacion == 0) {
                     valorEliminado = nodoActual.valor;
 
                     if (nodoActual.hijoDerecho == null && nodoActual.hijoIzquierdo == null) {
-                        Nodo<C, V> nodoPadre = nodoActual.padre;
+                        nodoPadre = nodoActual.padre;
                     
                         if (nodoPadre == null) {
                             this.raiz = null;
@@ -185,14 +195,14 @@ public class DiccionarioOrdenado<C, V> {
 
 
                 } else if (nodoActual.hijoDerecho == null || nodoActual.hijoIzquierdo == null) {
-                    Nodo<C,V> hijo = null;
+                    hijo = null;
                     if (nodoActual.hijoIzquierdo != null) {
                         hijo = nodoActual.hijoIzquierdo;
                     } else {
                         hijo = nodoActual.hijoDerecho;
                     }
 
-                    Nodo<C, V> nodoPadre = nodoActual.padre;
+                    nodoPadre = nodoActual.padre;
 
                     if (nodoPadre == null) {
                         this.raiz = hijo;
@@ -205,12 +215,12 @@ public class DiccionarioOrdenado<C, V> {
                     hijo.padre = nodoPadre;
 
                 } else {
-                    Nodo<C,V> sucesor = obtenerSucesorInmediato(nodoActual);
+                    sucesor = obtenerSucesorInmediato(nodoActual);
                     nodoActual.valor = sucesor.valor;
                     nodoActual.clave = sucesor.clave;
                     
-                    Nodo<C,V> hijoSucesor = sucesor.hijoDerecho;
-                    Nodo<C, V> padreSucesor = sucesor.padre;
+                    hijoSucesor = sucesor.hijoDerecho;
+                    padreSucesor = sucesor.padre;
 
                     if (padreSucesor.hijoIzquierdo == sucesor) {
                         padreSucesor.hijoIzquierdo = hijoSucesor;
@@ -247,13 +257,15 @@ public class DiccionarioOrdenado<C, V> {
      */
     public V obtenerValor(C clave) {
         V valorBuscado = null;
+        Nodo<C, V> nodoActual;
+        boolean encontrado = false;
+        int comparacion;
 
         if (clave != null) {
-            Nodo<C, V> nodoActual = this.raiz;
-            boolean encontrado = false;
+            nodoActual = this.raiz;
 
             while (nodoActual != null && !encontrado) {
-                int comparacion = this.comparador.comparar(clave, nodoActual.clave);
+                comparacion = this.comparador.comparar(clave, nodoActual.clave);
 
                 if (comparacion == 0) {
                     valorBuscado = nodoActual.valor;
@@ -358,13 +370,14 @@ public class DiccionarioOrdenado<C, V> {
     public Lista<Tupla<C, V>> ancho() {
         Lista<Tupla<C, V>> resultado = new Lista<>();
         Cola<Nodo<C, V>> cola = new Cola<>();
+        Nodo<C, V> nodo;
 
         if (this.raiz != null) {
             cola.agregar(this.raiz);
         }
 
         while (!cola.vacio()) {
-            Nodo<C, V> nodo = cola.siguiente();
+            nodo = cola.siguiente();
             cola.eliminar();
 
             resultado.agregar(new Tupla<>(nodo.clave, nodo.valor));
