@@ -1,8 +1,7 @@
 package org.ayed.tda.lista;
 
-import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.iterador.ExcepcionNoHayDato;
-import org.ayed.tda.iterador.ExcepcionOperacionNoPermitida;
+import org.ayed.tda.iterador.Iterador;
 
 class IteradorLista<T> implements Iterador<T> {
     private Lista<T> lista;
@@ -29,6 +28,7 @@ class IteradorLista<T> implements Iterador<T> {
     IteradorLista(Lista<T> lista, int indice) {
         this.lista = lista;
         Nodo<T> nodoActual = lista.primero;
+        
         for (int i = 0; i < indice; i++) {
             nodoActual = nodoActual.siguiente;
         }

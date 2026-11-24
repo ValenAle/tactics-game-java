@@ -5,6 +5,7 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tda.vector.VectorEstatico;
+import org.ayed.tda.vector.VectorDinamico;
 
 /**
  * Campeón del juego.
@@ -22,6 +23,8 @@ public class Campeon {
     private int mana;
     private int vidaActual;
     private VectorEstatico<Objeto> objetos;
+    private VectorDinamico<Rasgo> rasgos;
+    private final int[] bonificacionesRasgos = new int[Estadistica.values().length];
     private static final int MAX_OBJETOS = 3;
     private static final int MAX_ESTRELLAS = 3;
     private static final int ESTRELLA_INICIO = 1;
@@ -29,6 +32,7 @@ public class Campeon {
     private static final int MIN_VARIACION_DANIO = -20;
     private static final int MAX_VARIACION_DANIO = 20;
     private static final int DANIO_AUMENTO_MANA = 10;
+    private static final int PORCENTAJE_DANIO = 100;
 
     /**
      * Constructor de Campeon.
@@ -47,22 +51,7 @@ public class Campeon {
      *                                  estadísticas son nulas.
      */
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
-        if (nombre == null || nombre.isEmpty()) {
-            throw new IllegalArgumentException("El nombre no puede ser nulo ni vacio.");
-        }
-        if (rareza == null) {
-            throw new IllegalArgumentException("La rareza no puede ser nula.");
-        }
-        if (base == null) {
-            throw new IllegalArgumentException("Las estadisticas no pueden ser nulas.");
-        }
-        this.nombre = nombre;
-        this.rareza = rareza;
-        this.base = base;
-        this.estrella = ESTRELLA_INICIO;
-        this.mana = MANA_INICIO;
-        this.vidaActual = base.obtenerValor(Estadistica.VIDA);
-        this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
+        this(nombre, rareza, base, new VectorDinamico<Rasgo>());
     }
 
     /**
@@ -86,6 +75,31 @@ public class Campeon {
         this.mana = MANA_INICIO;
         this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
         this.vidaActual = this.obtenerEstadistica(Estadistica.VIDA);
+        this.rasgos = new VectorDinamico<Rasgo>(campeon.rasgos);
+    }
+
+    public Campeon(String nombre, Rareza rareza, Estadisticas base, VectorDinamico<Rasgo> rasgos) {
+        if (nombre == null || nombre.isEmpty()) {
+            throw new IllegalArgumentException("El nombre no puede ser nulo ni vacio.");
+        }
+        if (rareza == null) {
+            throw new IllegalArgumentException("La rareza no puede ser nula.");
+        }
+        if (base == null) {
+            throw new IllegalArgumentException("Las estadisticas no pueden ser nulas.");
+        }
+        if (rasgos == null) {
+            throw new IllegalArgumentException("Los rasgos no pueden ser nulos.");
+        }
+
+        this.nombre = nombre;
+        this.rareza = rareza;
+        this.base = base;
+        this.estrella = ESTRELLA_INICIO;
+        this.mana = MANA_INICIO;
+        this.vidaActual = base.obtenerValor(Estadistica.VIDA);
+        this.objetos = new VectorEstatico<Objeto>(MAX_OBJETOS);
+        this.rasgos = new VectorDinamico<Rasgo>(rasgos);
     }
 
     /**
@@ -159,6 +173,9 @@ public class Campeon {
                 valor += objetos.obtener(i).obtenerBonificacion(estadistica);
             }
         }
+
+        valor += this.bonificacionesRasgos[estadistica.ordinal()];
+
         return valor;
     }
 
@@ -233,6 +250,50 @@ public class Campeon {
             throw new PosicionInvalidaException("La posicion esta fuera del rango");
         }
         return objetos.obtener(indice);
+    }
+
+    /**
+     * Obtiene la cantidad de rasgos que posee el campeón.
+     * 
+     * @return la cantidad de rasgos.
+     */
+    public int obtenerCantidadRasgos() {
+        return this.rasgos.tamanio();
+    }
+
+    /**
+     * Obtiene el nombre del rasgo en la posición indicada.
+     *
+     * @param indice Posición del rasgos.
+     *               Debe estar entre 0 y obtenerCantidadRasgos() - 1.
+     * @return el nombre del rasgo en esa posición.
+     */
+    public Rasgo obtenerRasgo(int indice) {
+        return this.rasgos.obtener(indice);
+    }
+
+    /**
+     * Suma una bonificación a una estadística.
+     * 
+     * @param estadistica Estadística a la que se le suma la bonificación.
+     *                    No puede ser nula.
+     * @param bonificacion Bonificación a sumar.
+     * @throws IllegalArgumentException si la estadística es nula.
+     */
+    public void agregarBonificacionRasgo(Estadistica estadistica, int bonificacion) {
+        if (estadistica == null) {
+            throw new IllegalArgumentException("La estadística no puede ser nula.");
+        }
+        this.bonificacionesRasgos[estadistica.ordinal()] += bonificacion;
+    }
+
+    /**
+     * Quita todas las bonificaciones que le otorga los rasgos al campeón.
+     */
+    public void quitarBonificacionesRasgos() {
+        for (int i = 0; i < this.bonificacionesRasgos.length; i++) {
+            this.bonificacionesRasgos[i] = 0;
+        }
     }
 
     /**
@@ -326,7 +387,7 @@ public class Campeon {
 
         int danio = this.obtenerEstadistica(Estadistica.DANIO);
         int variacion = rng.entero(MIN_VARIACION_DANIO, MAX_VARIACION_DANIO);
-        int danioFinal = danio + (danio * variacion / 100);
+        int danioFinal = danio + (danio * variacion / PORCENTAJE_DANIO);
         objetivo.recibirDanio(danioFinal);
     }
 
@@ -352,7 +413,7 @@ public class Campeon {
         
         int danio = this.obtenerEstadistica(Estadistica.DANIO);
         int variacion = rng.entero(MIN_VARIACION_DANIO, MAX_VARIACION_DANIO);
-        int danioFinal = danio + (danio * variacion / 100);
+        int danioFinal = danio + (danio * variacion / PORCENTAJE_DANIO);
         objetivo.recibirDanio(danioFinal);
         this.mana = MANA_INICIO;
     }
@@ -369,12 +430,13 @@ public class Campeon {
     @Override
     public boolean equals(Object otro) {
         boolean resultado;
+        Campeon otroCampeon;
         if (this == otro) {
             resultado = true;
         } else if (otro == null || !(otro instanceof Campeon)) {
             resultado = false;
         } else {
-            Campeon otroCampeon = (Campeon) otro;
+            otroCampeon = (Campeon) otro;
             resultado = this.estrella == otroCampeon.estrella && this.nombre.equals(otroCampeon.nombre);
         }
         return resultado; 

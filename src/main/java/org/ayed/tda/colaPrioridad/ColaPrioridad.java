@@ -48,10 +48,12 @@ public class ColaPrioridad<T> {
     private void heapificarHaciaArriba() {
         int posicionActual = tamanio() - 1;
         boolean enOrden = false;
+        int nodoPadre;
+        int comparacion;
 
         while (posicionActual > 0 && !enOrden) { 
-            int nodoPadre = (posicionActual - 1) / 2;
-            int comparacion = this.comparador.comparar(this.datos.obtener(posicionActual), this.datos.obtener(nodoPadre));
+            nodoPadre = (posicionActual - 1) / 2;
+            comparacion = this.comparador.comparar(this.datos.obtener(posicionActual), this.datos.obtener(nodoPadre));
             if (comparacion > 0) {
                 T intercambioPosicionActual = this.datos.obtener(posicionActual);
                 T intercambioNodoPadre = this.datos.obtener(nodoPadre);
@@ -73,24 +75,29 @@ public class ColaPrioridad<T> {
     private void heapificarHaciaAbajo() {
         int posicionActual = 0;
         boolean enOrden = false;
+        int nodoHijoIzquierdo;
+        int nodoHijoDerecho;
+        int hijoMayor;
+        int comparacionHijos;
+        int comparacionConActual;
 
         while (!enOrden) {
-            int nodoHijoIzquierdo = (2 * posicionActual) + 1;
-            int nodoHijoDerecho = (2 * posicionActual) + 2;
+            nodoHijoIzquierdo = (2 * posicionActual) + 1;
+            nodoHijoDerecho = (2 * posicionActual) + 2;
             
             if (nodoHijoIzquierdo >= tamanio()) {
                 enOrden = true;
             } else {
-                int hijoMayor = nodoHijoIzquierdo;
+                hijoMayor = nodoHijoIzquierdo;
                 
                 if (nodoHijoDerecho < tamanio()) {
-                    int comparacionHijos = this.comparador.comparar(this.datos.obtener(nodoHijoDerecho), this.datos.obtener(nodoHijoIzquierdo));
+                    comparacionHijos = this.comparador.comparar(this.datos.obtener(nodoHijoDerecho), this.datos.obtener(nodoHijoIzquierdo));
                     if (comparacionHijos > 0) {
                         hijoMayor = nodoHijoDerecho;
                     }
                 }
                 
-                int comparacionConActual = this.comparador.comparar(this.datos.obtener(hijoMayor), this.datos.obtener(posicionActual));
+                comparacionConActual = this.comparador.comparar(this.datos.obtener(hijoMayor), this.datos.obtener(posicionActual));
                 
                 if (comparacionConActual > 0) {
                     T temporal = this.datos.obtener(posicionActual);

@@ -3,6 +3,7 @@ package org.ayed.tft.tablero;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tda.matriz.Matriz;
+import org.ayed.tda.grafo.Grafo;
 
 /**
  * Tablero de combate.
@@ -13,6 +14,8 @@ public class Tablero {
     private int filas;
     private int columnas;
     private Matriz<Campeon> celdas;
+    private static final int PESO_ARISTA = 1;
+
     /**
      * Constructor de Tablero.
      *
@@ -156,5 +159,92 @@ public class Tablero {
             }
         }
         return cantidadCampeones;
+    }
+
+    /**
+     * Crea un grafo con las celdas por las que un campeon puede moverse.
+     * 
+     * @param origen Posicion de inicio.
+     * @param destino Posicion de llegada.
+     * @return el grafo con las celdas conectadas.
+     */
+    public Grafo<Posicion> construirGrafo(Posicion origen, Posicion destino) {
+        Grafo<Posicion> grafo = new Grafo<>();
+        agregarVertices(grafo, origen, destino);
+        agregarAristas(grafo, origen, destino);
+        return grafo;
+    }
+
+    /**
+     * Agrega al grafo las celdas transitables como vertices.
+     * 
+     * @param grafo Grafo donde agregar los vertices.
+     * @param origen Posicion de inicio.
+     * @param destino Posicion de llegada.
+     */
+    private void agregarVertices(Grafo<Posicion> grafo, Posicion origen, Posicion destino) {
+        Posicion actual;
+        for (int i = 0; i < obtenerFilas(); i++) {
+            for (int j = 0; j < obtenerColumnas(); j++) {
+                actual = new Posicion(i, j);
+                if (esTransitable(actual, origen, destino)) {
+                    grafo.agregarVertice(actual);
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Conecta con aristas las celdas vecinas que sean transitables.
+     * 
+     * @param grafo Grafo donde agregar las aristas.
+     * @param origen Posicion de inicio.
+     * @param destino Posicion de llegada.
+     */
+    private void agregarAristas(Grafo<Posicion> grafo, Posicion origen, Posicion destino) {
+        Posicion actual;
+        for (int i = 0; i < obtenerFilas(); i++) {
+            for (int j = 0; j < obtenerColumnas(); j++) {
+                actual = new Posicion(i, j);
+                if (esTransitable(actual, origen, destino)) {
+                    
+                    if (j + 1 < obtenerColumnas()) {
+                        conectar(grafo, actual, new Posicion(i, j + 1), origen, destino);
+                    }
+
+                    if (i + 1 < obtenerFilas()) {
+                        conectar(grafo, actual, new Posicion(i + 1, j), origen, destino);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Conecta dos celdas adyacentes si la segunda es transitable.
+     * 
+     * @param grafo Grafo donde agregar la arista.
+     * @param primera Primera celda.
+     * @param segunda Celda vecina a conectar.
+     * @param origen Posicion de inicio.
+     * @param destino Posicion de llegada.
+     */
+    private void conectar(Grafo<Posicion> grafo, Posicion primera, Posicion segunda, Posicion origen, Posicion destino) {
+        if (esTransitable(segunda, origen, destino)) {
+            grafo.agregarArista(primera, segunda, PESO_ARISTA);
+        }
+    }
+
+    /**
+     * Indica si una celda esta vacia o corresponde al origen o destino.
+     * 
+     * @param posicion Celda a consultar.
+     * @param origen Posicion de inicio.
+     * @param destino Posicion de llegada.
+     * @return true si se puede pasar por la celda, false si esta bloqueada.
+     */
+    private boolean esTransitable(Posicion posicion, Posicion origen, Posicion destino) {
+        return posicion.equals(origen) || posicion.equals(destino) || obtener(posicion.obtenerFila(), posicion.obtenerColumna()) == null;
     }
 }
