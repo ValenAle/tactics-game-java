@@ -32,7 +32,7 @@ public class Main {
             Sinergias sinergias = new Sinergias();
 
             RNG rng = new RNGConSemilla(SEMILLA);
-           
+
             new Juego(catalogo, componentes, combinador, sinergias, rng).iniciar();
 
         } catch (IOException | RuntimeException e) {
