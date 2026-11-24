@@ -83,6 +83,9 @@ public class Juego {
                 switch (comando) {
                     case "comprar" -> comprar();
                     case "vender" -> vender();
+                    case "banco" -> mostrarBanco();
+                    case "tablero" -> mostrarTablero();
+                    case "inventario" -> mostrarInventario();
                     case "refrescar" -> refrescar();
                     case "desplegar" -> desplegar();
                     case "replegar" -> replegar();
@@ -124,7 +127,6 @@ public class Juego {
         this.ronda = 1;
     }
 
-    
     /**
      * Muestra por consola el oro, nivel y opciones disponibles.
      */
@@ -133,6 +135,9 @@ public class Juego {
         System.out.println("Opciones:\n"
                 + "  - comprar\n"
                 + "  - vender\n"
+                + "  - banco\n"
+                + "  - tablero\n"
+                + "  - inventario\n"
                 + "  - refrescar\n"
                 + "  - desplegar\n"
                 + "  - replegar\n"
@@ -185,7 +190,12 @@ public class Juego {
         Campeon campeonesBanco;
         for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
             campeonesBanco = ejercito.obtenerDelBanco(i);
-            System.out.println("  " + i + ": " + (campeonesBanco != null ? campeonesBanco.obtenerNombre() : "[Vacio]"));
+
+            if (campeonesBanco != null) {
+                System.out.println("  " + i + ": " + campeonesBanco.obtenerNombre() + " (" + campeonesBanco.obtenerEstrellas() + " estrellas)");
+            } else {
+                System.out.println("  " + i + ": [Vacio]");
+            }
         }
     }
 
@@ -481,6 +491,33 @@ public class Juego {
             Thread.sleep(milisegundos);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        }
+    }
+
+    /**
+     * Muestra los campeones que estan en el banco.
+     */
+    private void mostrarBanco() {
+        System.out.println("Banco:");
+        listarBanco();
+    }
+
+    /**
+     * Muestra el tablero con los campeones desplegados.
+     */
+    private void mostrarTablero() {
+        VisualCombate.imprimirTablero(ejercito.obtenerTablero());
+    }
+
+    /**
+     * Muestra los objetos del inventario del jugador.
+     */
+    private void mostrarInventario() {
+        if (ejercito.obtenerCantidadObjetos() == 0) {
+            System.out.println("El inventario esta vacio.");
+        } else {
+            System.out.println("Inventario:");
+            listarInventario();
         }
     }
 }

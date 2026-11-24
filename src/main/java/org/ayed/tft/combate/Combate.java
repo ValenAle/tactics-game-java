@@ -208,7 +208,7 @@ public class Combate {
         if (camino.tamanio() >= 2) {
             siguiente = camino.dato(1);
             this.tablero.mover(origen.obtenerFila(), origen.obtenerColumna(), siguiente.obtenerFila(), siguiente.obtenerColumna());
-            this.eventos.agregar(equipo + " " + campeon.obtenerNombre() + " se mueve a (" + siguiente.obtenerFila() + ", " + siguiente.obtenerColumna() + ")");
+            this.eventos.agregar("[" + equipo + "] " + campeon.obtenerNombre() + " se mueve a (" + siguiente.obtenerFila() + ", " + siguiente.obtenerColumna() + ")");
         }
     }
 
@@ -247,15 +247,15 @@ public class Combate {
                         mejorObjetivo = oponente;
                     }
                 }
-            } 
+            }
         }
-        
+
         return mejorObjetivo;
     }
 
     /**
      * Verifica si hay al menos un campeon vivo en una lista de campeones.
-     * 
+     *
      * @param campeones Lista de campeones a verificar.
      * @return true si hay al menos un campeon vivo, false en caso contrario.
      */
@@ -292,7 +292,7 @@ public class Combate {
 
     /**
      * Registra un ataque en la lista de eventos.
-     * 
+     *
      * @param equipo Equipo que ataca.
      * @param atacante Campeon que ataca.
      * @param accion Accion realizada.
@@ -307,6 +307,7 @@ public class Combate {
 
     /**
      * Obtiene la lista de eventos ocurridos en el combate.
+     *
      * @return Lista de eventos.
      */
     public Lista<String> obtenerEventos(){
@@ -315,7 +316,7 @@ public class Combate {
 
     /**
      * Obtiene el tablero donde se desarrolla el combate.
-     * 
+     *
      * @return el tablero del combate.
      */
     public Tablero obtenerTablero() {

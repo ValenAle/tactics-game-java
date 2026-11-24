@@ -47,15 +47,17 @@ public class VisualCombate {
      * @param eventos Lista de textos con los ataques y habilidades ejecutadas.
      */
     public static void imprimirEventos(Lista<String> eventos) {
-        int i;
         System.out.println("ACCIONES");
+        Iterador<String> iterador;
 
         if (eventos != null && !eventos.vacio()) {
-            for (i = 0; i < eventos.tamanio(); i++) {
-                System.out.println("  " + eventos.dato(i));
+            iterador = eventos.iterador();
+            while (iterador.haySiguiente()) {
+                System.out.println("  " + iterador.dato());
+                iterador.siguiente();
             }
         } else {
-            System.out.println("  (Sin acciones en este ciclo)");
+            System.out.println("  (Sin acciones)");
         }
         System.out.println();
     }
@@ -144,7 +146,7 @@ public class VisualCombate {
             } else {
                 System.out.printf("  %-12s (%d,%d) DERROTADO%n", campeon.obtenerNombre(), posicion.obtenerFila(), posicion.obtenerColumna());
             }
-            iterador.siguiente();       
+            iterador.siguiente();
         }
         System.out.println();
     }
