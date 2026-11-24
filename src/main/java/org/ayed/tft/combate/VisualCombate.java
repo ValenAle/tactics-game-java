@@ -3,8 +3,10 @@ package org.ayed.tft.combate;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
-import org.ayed.tft.tablero.Tablero;
 import org.ayed.tft.ejercito.EstadoRasgo;
+import org.ayed.tft.tablero.Tablero;
+import org.ayed.tda.iterador.Iterador;
+import org.ayed.tft.tablero.Posicion;
 
 /**
  * Muestra el estado de un combate por consola.
@@ -13,8 +15,6 @@ import org.ayed.tft.ejercito.EstadoRasgo;
  * acciones ocurridas.
  */
 public class VisualCombate {
-
-    private static final int LARGO_ABREVIATURA = 3;
 
     /**
      * Dibuja la matriz del tablero con coordenadas y las secciones de
@@ -25,7 +25,19 @@ public class VisualCombate {
     public static void imprimirTablero(Tablero tablero) {
         if (tablero != null) {
             imprimirMatriz(tablero);
-            imprimirListasBandos(tablero);
+        }
+    }
+
+    /**
+     * Imprime por consola el estado de vida y la posición de todos los campeones
+     * agrupados por bando (enemigos y aliados).
+     *
+     * @param combate Combate del que se obtienen los aliados y enemigos.
+     */
+    public static void imprimirBandos(Combate combate) {
+        if (combate != null) {
+            imprimirBando(combate, combate.obtenerEnemigos(), "ENEMIGOS");
+            imprimirBando(combate, combate.obtenerAliados(), "ALIADOS");
         }
     }
 
@@ -95,7 +107,7 @@ public class VisualCombate {
                 } else if (!campeon.estaVivo()) {
                     celda = "x     ";
                 } else {
-                    celda = String.format("%-6s", obtenerAbreviatura(campeon.obtenerNombre()));
+                    celda = String.format("%-7s", campeon.obtenerNombre());
                 }
                 System.out.print(celda);
             }
@@ -105,70 +117,36 @@ public class VisualCombate {
     }
 
     /**
-     * Imprime las secciones agrupadas ENEMIGOS y ALIADOS.
+     * Imprime por consola el estado de cada campeón de un bando, mostrando su
+     * nombre completo, posición actual en el tablero y barra de vida (o estado derrotado).
      *
-     * @param tablero Tablero de donde consultar las unidades.
+     * @param combate Instancia de combate para consultar las posiciones de los campeones.
+     * @param bando   Lista con los campeones que pertenecen al bando a mostrar.
+     * @param titulo  Etiqueta o nombre del bando (ej. "ENEMIGOS" o "ALIADOS").
      */
-    private static void imprimirListasBandos(Tablero tablero) {
-        int mitad = tablero.obtenerFilas() / 2;
-        imprimirBando(tablero, 0, mitad, "ENEMIGOS");
-        imprimirBando(tablero, mitad, tablero.obtenerFilas(), "ALIADOS");
-    }
-
-    /**
-     * Recorre un rango de filas e imprime la barra de vida de cada unidad presente.
-     *
-     * @param tablero    Tablero a inspeccionar.
-     * @param filaInicio Fila inicial del bando.
-     * @param filaFin    Fila límite (excluyente).
-     * @param titulo     Etiqueta del bando.
-     */
-    private static void imprimirBando(Tablero tablero, int filaInicio, int filaFin, String titulo) {
+    private static void imprimirBando(Combate combate, Lista<Campeon> bando, String titulo) {
         System.out.println(titulo);
 
         Campeon campeon;
-        String abrev;
+        Posicion posicion;
         int vidaActual;
         int vidaMaxima;
+        Iterador<Campeon> iterador = bando.iterador();
 
-        for (int i = filaInicio; i < filaFin; i++) {
-            for (int j = 0; j < tablero.obtenerColumnas(); j++) {
-                campeon = tablero.obtener(i, j);
+        while (iterador.haySiguiente()) {
+            campeon = iterador.dato();
+            posicion = combate.obtenerPosicion(campeon);
+            if (campeon.estaVivo()) {
+                vidaActual = campeon.obtenerVidaActual();
+                vidaMaxima = campeon.obtenerEstadistica(Estadistica.VIDA);
 
-                if (campeon != null) {
-                    abrev = obtenerAbreviatura(campeon.obtenerNombre());
-
-                    if (campeon.estaVivo()) {
-                        vidaActual = campeon.obtenerVidaActual();
-                        vidaMaxima = campeon.obtenerEstadistica(Estadistica.VIDA);
-
-                        System.out.printf("  %s %-12s (%d,%d) %d/%d%n", abrev, campeon.obtenerNombre(), i, j, vidaActual, vidaMaxima);
-                    } else {
-                        System.out.printf("  %s %-12s (%d,%d) DERROTADO%n", abrev, campeon.obtenerNombre(), i, j);
-                    }
-                }
+                System.out.printf("  %-12s (%d,%d) %d/%d%n", campeon.obtenerNombre(), posicion.obtenerFila(), posicion.obtenerColumna(), vidaActual, vidaMaxima);
+            } else {
+                System.out.printf("  %-12s (%d,%d) DERROTADO%n", campeon.obtenerNombre(), posicion.obtenerFila(), posicion.obtenerColumna());
             }
+            iterador.siguiente();       
         }
         System.out.println();
-    }
-
-
-    /**
-     * Obtiene las primeras tres letras del nombre de una unidad.
-     *
-     * @param nombre Nombre original.
-     * @return abreviatura de 3 caracteres.
-     */
-    private static String obtenerAbreviatura(String nombre) {
-        String resultado;
-        if (nombre == null || nombre.isEmpty()) {
-            resultado = "   ";
-        } else if (nombre.length() >= LARGO_ABREVIATURA) {
-            resultado = nombre.substring(0, LARGO_ABREVIATURA);
-        } else {
-            resultado = String.format("%-3s", nombre);
-        }
-        return resultado;
     }
 
     /**
@@ -180,6 +158,7 @@ public class VisualCombate {
         if (combate != null) {
             System.out.println("=================== CICLO " + combate.obtenerCiclosActuales() + " ===================\n");
             imprimirTablero(combate.obtenerTablero());
+            imprimirBandos(combate);
             imprimirEventos(combate.obtenerEventos());
         }
     }

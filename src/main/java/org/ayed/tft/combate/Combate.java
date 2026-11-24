@@ -208,7 +208,7 @@ public class Combate {
         if (camino.tamanio() >= 2) {
             siguiente = camino.dato(1);
             this.tablero.mover(origen.obtenerFila(), origen.obtenerColumna(), siguiente.obtenerFila(), siguiente.obtenerColumna());
-            this.eventos.agregar(equipo + campeon.obtenerNombre() + " se mueve a (" + siguiente.obtenerFila() + ", " + siguiente.obtenerColumna() + ")");
+            this.eventos.agregar(equipo + " " + campeon.obtenerNombre() + " se mueve a (" + siguiente.obtenerFila() + ", " + siguiente.obtenerColumna() + ")");
         }
     }
 
@@ -361,5 +361,33 @@ public class Combate {
         int filas = Math.abs(origen.obtenerFila() - destino.obtenerFila());
         int columnas = Math.abs(origen.obtenerColumna() - destino.obtenerColumna());
         return filas + columnas;
+    }
+
+    /**
+     * Obtiene una copia de la lista de campeones aliados que participan en el combate.
+     *
+     * @return una lista con los campeones aliados.
+     */
+    public Lista<Campeon> obtenerAliados() {
+        return new Lista<>(this.aliados);
+    }
+
+    /**
+     * Obtiene una copia de la lista de campeones enemigos que participan en el combate.
+     *
+     * @return una lista con los campeones enemigos.
+     */
+    public Lista<Campeon> obtenerEnemigos() {
+        return new Lista<>(this.enemigos);
+    }
+
+    /**
+     * Obtiene la posición actual de un campeón en el tablero durante el combate.
+     *
+     * @param campeon Campeón cuya posición se desea consultar.
+     * @return la posición actual del campeón en el tablero, o {@code null} si no se encuentra.
+     */
+    public Posicion obtenerPosicion(Campeon campeon) {
+        return buscarPosicion(campeon);
     }
 }
