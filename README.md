@@ -10,7 +10,7 @@
 
 ## Entregables
 
-1. [Video de demostración del programa](https://www.enlaceaca.com/)
+1. Video de Demostración: https://drive.google.com/file/d/1QpPe_avYMIapMk0Ibpr3UkKYqKKqcWYK/view?usp=sharing
 
 ## Configuración del proyecto
 
