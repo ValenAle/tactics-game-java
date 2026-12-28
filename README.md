@@ -1,4 +1,4 @@
-# ⚔️ Tactics Game (Java)
+#  Tactics Game (Java)
 
 Juego de estrategia táctica por turnos inspirado en mecánicas *auto-battler*, desarrollado en **Java** y gestionado con **Maven**. El proyecto está enfocado en la implementación desde cero de Tipos de Datos Abstractos (TDAs), algoritmos de búsqueda en grafos, persistencia en JSON y testing unitario.
 
@@ -8,13 +8,13 @@ Juego de estrategia táctica por turnos inspirado en mecánicas *auto-battler*, 
 
 ---
 
-## 🎥 Demo
+##  Demo
 
 ▶️ **[Ver video de demostración del juego](https://drive.google.com/file/d/1QpPe_avYMIapMk0Ibpr3UkKYqKKqcWYK/view?usp=sharing)**
 
 ---
 
-## 🧠 Decisiones de diseño y algoritmos
+##  Decisiones de diseño y algoritmos
 
 ### Camino mínimo en el tablero con BFS
 Para calcular el movimiento de los campeones entre dos celdas se implementó **Búsqueda en Anchura (BFS)**. Como todas las aristas del tablero tienen peso uniforme, BFS explora por capas y garantiza el camino más corto en **O(V + E)** en tiempo y **O(V)** en espacio.
