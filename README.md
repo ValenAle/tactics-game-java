@@ -31,14 +31,14 @@ Cuando un campeón alcanza su maná máximo, solo lanza su habilidad si el objet
 
 ---
 
-## 🏗️ Arquitectura y módulos implementados
+## Arquitectura y módulos implementados
 
 * **Estructuras de Datos (TDAs propios):** `VectorEstatico`, `VectorDinamico`, `Matriz`, `Lista`, `Pila`, `Cola`, `ColaPrioridad`, `Diccionario`, `DiccionarioOrdenado`, `Conjunto` y `ConjuntoOrdenado`.
 * **Dominio y Combate:** `Tablero`, `Banco`, `Catalogo`, `Tienda`, `Ejercito`, `Campeon`, `CampeonCombate`, `Estadisticas`, `Rareza`, `Componente`, `Combinador` y `Combate`.
 
 ---
 
-## 🚀 Cómo compilar y ejecutar los tests
+## Cómo compilar y ejecutar los tests
 
 El proyecto utiliza **Maven** para gestionar dependencias, compilación y pruebas unitarias.
 
