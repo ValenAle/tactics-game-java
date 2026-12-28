@@ -1,105 +1,57 @@
-# TP - AYED Tactics
+# ⚔️ Tactics Game (Java)
 
-<p align="center">
-   <img src="Banner.png" alt="TP-2c2026"><br>
-</p>
+Juego de estrategia táctica por turnos inspirado en mecánicas *auto-battler*, desarrollado en **Java** y gestionado con **Maven**. El proyecto está enfocado en la implementación desde cero de Tipos de Datos Abstractos (TDAs), algoritmos de búsqueda en grafos, persistencia en JSON y testing unitario.
 
-## Alumno
-
-- Martel, Valentina - 114674
-
-## Entregables
-
-1. Video de Demostración: https://drive.google.com/file/d/1QpPe_avYMIapMk0Ibpr3UkKYqKKqcWYK/view?usp=sharing
-
-## Configuración del proyecto
-
-El proyecto está configurado usando [Maven](https://maven.apache.org/),
-y puede ser compilado, empaquetado y probado fácilmente usando los siguientes comandos:
-
-### Compilar
-
-```
-mvn compile
-```
-
-### Empaquetar
-
-```
-mvn package
-```
-
-### Pruebas
-
-```
-mvn test
-```
-
-Corre las pruebas de **todas** las entregas. Es lo mismo que hace la corrección automática,
-así que es esperable que fallen las de las entregas que todavía no encaraste.
-
-### Pruebas de una entrega
-
-Cada suite está etiquetada con la entrega a la que pertenece, así que se pueden correr
-por separado:
-
-```
-mvn test -Dgroups=entrega1
-```
-
-Para correr una entrega junto con las anteriores, que es como se corrige cada una:
-
-```
-mvn test -Dgroups=entrega1,entrega2
-```
-
-### Pruebas de un solo TDA
-
-Mientras estás implementando algo puntual conviene correr solamente su suite:
-
-```
-mvn test -Dtest=ListaTest -DfailIfNoSpecifiedTests=false
-```
-
-También se pueden encadenar varias separándolas con comas:
-
-```
-mvn test -Dtest=PilaTest,ColaTest -DfailIfNoSpecifiedTests=false
-```
-
-Estas son las suites de cada entrega:
-
-| Entrega | Suites                                                                                                                                                                                                |
-| :------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1       | `VectorEstaticoTest`, `VectorDinamicoTest`, `MatrizTest`, `RarezaTest`, `EstadisticasTest`, `ComponenteTest`, `CampeonTest`, `BancoTest`, `TableroTest`, `CatalogoTest`, `TiendaTest`, `EjercitoTest` |
-| 2       | `ListaTest`, `PilaTest`, `ColaTest`, `ColaPrioridadTest`, `DiccionarioOrdenadoTest`, `ConjuntoOrdenadoTest`, `CampeonCombateTest`, `CombinadorTest`, `CombateTest`                                    |
-| 3       | `DiccionarioTest`, `ConjuntoTest`                                                                                                                                                                     |
-
-## Aclaraciones para el corrector
-
-### Guardado de la partida
-
-El formato elegido para guardar la partida es JSON, usando la librería org.json. Se eligió este formato en lugar de un texto plano porque permite representar datos anidados de forma clara, como un campeón junto con la lista de objetos que tiene equipados, sin tener que inventar separadores propios (como ;, , o :) ni parsear el archivo a mano con split. Además, cada dato queda identificado por su nombre dentro del archivo, lo que lo hace más fácil de leer y reduce el riesgo de errores al reconstruir la partida.
-
-### Archivos de configuración
-
-Las estadísticas de los campeones, los componentes y las combinaciones de objetos se cargan desde archivos JSON, para poder balancear el juego sin recompilar. Se usa JSON por la misma razón que en el guardado.
-
-### Camino mínimo con BFS.
-
-Para mover a los campeones se necesita el camino más corto entre dos celdas del tablero. Se eligió BFS porque todas las aristas pesan lo mismo, y en ese caso explora por capas y el primer camino que llega al destino es el más corto. Su complejidad es O(V + E) en tiempo y O(V) en espacio. Se descartó DFS porque no garantiza el camino mínimo, y Dijkstra y A\* porque, aunque lo garantizan, cuestan O((V + E) log V) por la cola de prioridad y con pesos uniformes no aportan nada. Usa la `Cola` para las celdas pendientes, el `Conjunto` para las visitadas y el `Diccionario` para reconstruir el camino.
-
-### Habilidad y rango.
-
-Un campeón lanza su habilidad al llegar a su maná máximo, pero solo si el objetivo al que acaba de atacar sigue vivo. Si el ataque lo derrota, la habilidad no se lanza ese turno y se lanza en el siguiente, cuando ya tiene un objetivo nuevo, porque el maná queda en el máximo. De esta forma nunca se lanza contra un enemigo fuera de rango.
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Apache%20Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)
 
 ---
 
-## Licencia y Propiedad Intelectual
+## 🎥 Demo
 
-Todo el código producido por los estudiantes debe ser de código abierto bajo la **Licencia MIT**.
+▶️ **[Ver video de demostración del juego](https://drive.google.com/file/d/1QpPe_avYMIapMk0Ibpr3UkKYqKKqcWYK/view?usp=sharing)**
 
-**Aviso Legal:** Este proyecto es un trabajo práctico educativo, **no comercial**. Todos los
-recursos visuales y los nombres de campeones, rasgos y objetos del juego original son propiedad
-intelectual de **Riot Games** y se utilizan en este repositorio únicamente con fines educativos y
-de aprendizaje sobre estructuras de datos y algoritmos.
+---
+
+## 🧠 Decisiones de diseño y algoritmos
+
+### Camino mínimo en el tablero con BFS
+Para calcular el movimiento de los campeones entre dos celdas se implementó **Búsqueda en Anchura (BFS)**. Como todas las aristas del tablero tienen peso uniforme, BFS explora por capas y garantiza el camino más corto en **O(V + E)** en tiempo y **O(V)** en espacio.
+* **Trade-offs evaluados:** Se descartó DFS porque no garantiza camino mínimo, y Dijkstra / A\* porque introducen un costo de **O((V + E) log V)** por la cola de prioridad sin aportar ventaja con pesos uniformes.
+* **Integración con TDAs propios:** Utiliza `Cola` para los nodos pendientes, `Conjunto` para las celdas visitadas y `Diccionario` para reconstruir el camino.
+
+### Persistencia y configuración orientada a datos (JSON)
+Tanto el guardado de partidas como la configuración de campeones, componentes y combinaciones de objetos se manejan en formato **JSON** mediante `org.json`.
+* Permite serializar estructuras anidadas (como un campeón junto a su lista de ítems equipados) de forma legible y sin depender de delimitadores manuales.
+* Desacopla los datos del código fuente, permitiendo balancear estadísticas y reglas sin necesidad de recompilar.
+
+### Manejo de bordes en combate (habilidades y rango)
+Cuando un campeón alcanza su maná máximo, solo lanza su habilidad si el objetivo al que acaba de atacar sigue con vida. Si ese ataque derrota al enemigo, el maná se conserva al máximo y la habilidad se dispara en el turno siguiente al adquirir un nuevo objetivo, evitando lanzamientos fuera de rango o sobre objetivos inválidos.
+
+---
+
+## 🏗️ Arquitectura y módulos implementados
+
+* **Estructuras de Datos (TDAs propios):** `VectorEstatico`, `VectorDinamico`, `Matriz`, `Lista`, `Pila`, `Cola`, `ColaPrioridad`, `Diccionario`, `DiccionarioOrdenado`, `Conjunto` y `ConjuntoOrdenado`.
+* **Dominio y Combate:** `Tablero`, `Banco`, `Catalogo`, `Tienda`, `Ejercito`, `Campeon`, `CampeonCombate`, `Estadisticas`, `Rareza`, `Componente`, `Combinador` y `Combate`.
+
+---
+
+## 🚀 Cómo compilar y ejecutar los tests
+
+El proyecto utiliza **Maven** para gestionar dependencias, compilación y pruebas unitarias.
+
+```bash
+# Clonar el repositorio
+git clone [https://github.com/ValenAle/tactics-game-java.git](https://github.com/ValenAle/tactics-game-java.git)
+cd tactics-game-java
+
+# Compilar el proyecto
+mvn compile
+
+# Empaquetar
+mvn package
+
+# Ejecutar toda la suite de tests unitarios
+mvn test
