@@ -89,4 +89,4 @@ Este proyecto está bajo la **Licencia MIT**.
 
 ## 👩‍💻 Autora
 
-**Valentina Martel** — [GitHub](https://github.com/ValenAle) · [LinkedIn](www.linkedin.com/in/valentina-martel-14a070205)
+**Valentina Martel** — [GitHub](https://github.com/ValenAle) · [LinkedIn](https://www.linkedin.com/in/valentina-martel-14a070205/)
