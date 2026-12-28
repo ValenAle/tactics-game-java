@@ -77,3 +77,16 @@ También se pueden encadenar varias separándolas con comas:
 mvn test -Dtest=PilaTest,ColaTest -DfailIfNoSpecifiedTests=false
 ```
 
+---
+
+## 📄 Licencia y aviso legal
+
+Este proyecto está bajo la **Licencia MIT**.
+
+*Aviso legal: Proyecto educativo y sin fines de lucro. Los nombres de campeones, rasgos, objetos y recursos visuales pertenecen a Riot Games y se utilizan únicamente con fines de aprendizaje sobre estructuras de datos y algoritmos.*
+
+---
+
+## 👩‍💻 Autora
+
+**Valentina Martel** — [GitHub](https://github.com/ValenAle) · [LinkedIn](www.linkedin.com/in/valentina-martel-14a070205)
