@@ -55,3 +55,25 @@ mvn package
 
 # Ejecutar toda la suite de tests unitarios
 mvn test
+```
+### Pruebas
+
+```
+mvn test
+```
+
+Corre **todas** las pruebas.
+
+
+### Pruebas de algo puntual
+
+```
+mvn test -Dtest=ListaTest -DfailIfNoSpecifiedTests=false
+```
+
+También se pueden encadenar varias separándolas con comas:
+
+```
+mvn test -Dtest=PilaTest,ColaTest -DfailIfNoSpecifiedTests=false
+```
+
